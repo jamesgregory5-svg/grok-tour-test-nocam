@@ -217,6 +217,89 @@ html,body,button,input,select,textarea{font-family:Outfit,"Helvetica Neue",syste
 #scMenu .disc{color:#555a53;opacity:1;font-size:11.5px;margin-top:clamp(14px,3vh,28px);background:rgba(243,241,235,.72);padding:7px 16px;border-radius:14px}
 #scMenu .ver{color:var(--mc-mute);opacity:.8}
 @media (max-width:640px){#scMenu .mcWord{font-size:56px}#scMenu .menu .btn{font-size:14px;padding:0 15px}}
+/* Career Casino — Modern Clean lobby */
+.cas-root{--cas-felt:#1E6B48;--cas-felt2:#165338;--cas-ink:#1C1E1B;--cas-cream:#F3F1EB;--cas-mute:#6E736C;--cas-gold:#C4A46A;--cas-win:#1E6B48;--cas-lose:#A33B2B;
+  font-family:Outfit,"Helvetica Neue",system-ui,sans-serif;color:var(--cas-ink);background:var(--cas-cream);
+  border-radius:24px;max-width:980px;margin:3vh auto;padding:22px 26px 26px;box-shadow:0 24px 60px rgba(12,18,14,.28);
+  max-height:calc(95vh - 24px);overflow:auto;-webkit-overflow-scrolling:touch}
+.cas-root *{box-sizing:border-box}
+.cas-top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.cas-top h2{margin:0;flex:1;font-weight:600;font-size:26px;letter-spacing:-.02em;text-transform:none;color:var(--cas-ink)}
+.cas-back{width:40px;height:40px;border-radius:999px;border:1.5px solid rgba(28,30,27,.28);background:transparent;color:var(--cas-ink);font-size:20px;cursor:pointer}
+.cas-back:hover{background:#fff}
+.cas-bank{text-align:right}
+.cas-bank small{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--cas-mute);font-weight:600}
+.cas-bank b{font-size:28px;font-weight:800;letter-spacing:-.03em;color:var(--cas-felt);line-height:1.1}
+.cas-bank.win b{animation:casPulse .5s ease}
+.cas-bank.lose b{color:var(--cas-lose);animation:casShake .4s ease}
+@keyframes casPulse{0%{transform:scale(.92)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes casShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.cas-toast{min-height:28px;margin:0 0 14px;font-weight:600;font-size:15px;color:var(--cas-mute)}
+.cas-toast.win{color:var(--cas-win)}
+.cas-toast.lose{color:var(--cas-lose)}
+.cas-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:700px){.cas-grid{grid-template-columns:1fr}.cas-root{padding:16px}}
+.cas-tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:18px 18px 16px;border-radius:18px;border:1.5px solid rgba(28,30,27,.16);background:#fff;color:var(--cas-ink);cursor:pointer;width:100%;font-family:inherit}
+.cas-tile:hover{border-color:var(--cas-felt);box-shadow:0 8px 24px rgba(30,107,72,.12)}
+.cas-tile .ico{font-size:22px;line-height:1}
+.cas-tile h3{margin:0;font-size:18px;font-weight:700;letter-spacing:-.02em}
+.cas-tile p{margin:0;font-size:13px;color:var(--cas-mute);font-weight:500;line-height:1.35}
+.cas-hist{margin-top:18px}
+.cas-hist h4{margin:0 0 8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--cas-mute);font-weight:700}
+.cas-hist table{width:100%;border-collapse:collapse;font-size:13px}
+.cas-hist td{padding:6px 4px;border-top:1px solid rgba(28,30,27,.08)}
+.cas-hist td:last-child{text-align:right;font-weight:700}
+.cas-plus{color:var(--cas-win)}
+.cas-minus{color:var(--cas-lose)}
+.cas-note{font-size:13px;color:var(--cas-mute);font-weight:500;margin:0 0 12px;line-height:1.4}
+.cas-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.cas-chip{border:1.5px solid rgba(28,30,27,.2);background:#fff;border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;color:var(--cas-ink);cursor:pointer;font-family:inherit}
+.cas-chip.on,.cas-chip:hover{background:var(--cas-ink);color:var(--cas-cream);border-color:var(--cas-ink)}
+.cas-chip:disabled{opacity:.35;cursor:not-allowed}
+.cas-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.cas-btn{border-radius:999px;border:0;padding:11px 20px;font-weight:600;font-size:15px;letter-spacing:.02em;cursor:pointer;font-family:inherit}
+.cas-btn.pri{background:var(--cas-ink);color:var(--cas-cream)}
+.cas-btn.pri:hover{background:#2c2f2a}
+.cas-btn.alt{background:transparent;border:1.5px solid rgba(28,30,27,.3);color:var(--cas-ink)}
+.cas-btn:disabled{opacity:.35;cursor:not-allowed}
+.cas-felt{background:linear-gradient(180deg,#1E6B48,#165338);color:#F3F1EB;border-radius:18px;padding:20px 18px;margin:8px 0 12px;min-height:160px}
+.cas-felt h4{margin:0 0 8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;opacity:.75;font-weight:600}
+.cas-cards{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:86px}
+.cas-card{width:58px;height:82px;border-radius:8px;background:#F3F1EB;color:#1C1E1B;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:20px;box-shadow:0 4px 10px rgba(0,0,0,.2);animation:casDeal .28s ease}
+.cas-card.red{color:#A33B2B}
+.cas-card.back{background:repeating-linear-gradient(45deg,#1C1E1B,#1C1E1B 6px,#2a2d28 6px,#2a2d28 12px);color:transparent}
+@keyframes casDeal{from{transform:translateY(-12px) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+.cas-sub{font-size:13px;opacity:.85;margin:6px 0 0}
+.cas-hands{display:grid;gap:10px}
+.cas-hand{padding:8px;border-radius:12px;border:2px solid transparent}
+.cas-hand.on{border-color:#C4A46A;background:rgba(255,255,255,.06)}
+/* roulette */
+.cas-rou{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start}
+@media(max-width:800px){.cas-rou{grid-template-columns:1fr}}
+.cas-wheel-wrap{width:200px;height:200px;margin:0 auto;position:relative}
+.cas-wheel{width:200px;height:200px;border-radius:50%;background:conic-gradient(#1E6B48 0 9.73deg,#A33B2B 0 19.46deg,#1C1E1B 0 29.19deg,#A33B2B 0 38.92deg,#1C1E1B 0 48.65deg,#A33B2B 0 58.38deg,#1C1E1B 0 68.11deg,#A33B2B 0 77.84deg,#1C1E1B 0 87.57deg,#A33B2B 0 97.3deg,#1C1E1B 0 107.03deg,#A33B2B 0 116.76deg,#1C1E1B 0 126.49deg,#A33B2B 0 136.22deg,#1C1E1B 0 145.95deg,#A33B2B 0 155.68deg,#1C1E1B 0 165.41deg,#A33B2B 0 175.14deg,#1C1E1B 0 184.87deg,#A33B2B 0 194.6deg,#1C1E1B 0 204.33deg,#A33B2B 0 214.06deg,#1C1E1B 0 223.79deg,#A33B2B 0 233.52deg,#1C1E1B 0 243.25deg,#A33B2B 0 252.98deg,#1C1E1B 0 262.71deg,#A33B2B 0 272.44deg,#1C1E1B 0 282.17deg,#A33B2B 0 291.9deg,#1C1E1B 0 301.63deg,#A33B2B 0 311.36deg,#1C1E1B 0 321.09deg,#A33B2B 0 330.82deg,#1C1E1B 0 340.55deg,#A33B2B 0 350.28deg,#1C1E1B 0 360deg);border:8px solid #C4A46A;box-shadow:inset 0 0 0 14px #1C1E1B,0 8px 24px rgba(0,0,0,.25);transition:transform 0s}
+.cas-wheel.spin{transition:transform 3.2s cubic-bezier(.15,.7,.1,1)}
+.cas-wheel-pin{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:14px solid #C4A46A;z-index:2}
+.cas-wheel-hub{position:absolute;inset:72px;border-radius:50%;background:#F3F1EB;border:4px solid #C4A46A;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:var(--cas-ink)}
+.cas-board{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;font-size:12px;font-weight:700}
+.cas-cell{border:0;border-radius:6px;padding:7px 0;cursor:pointer;color:#F3F1EB;background:#1C1E1B;font-family:inherit}
+.cas-cell.red{background:#A33B2B}
+.cas-cell.green{background:#1E6B48}
+.cas-cell.on{outline:2px solid #C4A46A;outline-offset:0;box-shadow:0 0 0 2px #C4A46A}
+.cas-out{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:6px}
+.cas-out .cas-cell{background:#165338}
+.cas-out .cas-cell.red{background:#A33B2B}
+.cas-out .cas-cell.black{background:#1C1E1B}
+.cas-row input[type=number]{width:110px;padding:8px 10px;border-radius:999px;border:1.5px solid rgba(28,30,27,.2);font-family:inherit;font-weight:600;background:#fff;color:var(--cas-ink)}
+/* slots */
+.cas-reels{display:flex;justify-content:center;gap:8px;background:#1C1E1B;border-radius:16px;padding:16px;margin:8px 0 12px;overflow:hidden}
+.cas-reel{width:86px;height:210px;overflow:hidden;background:#0e100e;border-radius:10px;border:2px solid #C4A46A;position:relative}
+.cas-reel-inner{display:flex;flex-direction:column}
+.cas-sym{height:70px;display:flex;align-items:center;justify-content:center;font-size:34px;line-height:70px;border-bottom:1px solid #ffffff10}
+.cas-pay{font-size:12px;color:var(--cas-mute);display:grid;grid-template-columns:repeat(2,1fr);gap:4px 12px;margin-top:8px}
+/* high-low */
+.cas-hl{display:flex;justify-content:center;gap:20px;align-items:center;margin:12px 0;min-height:120px}
+.cas-hl .cas-card{width:80px;height:112px;font-size:28px}
 </style>
 </head>
 <body>
@@ -250,7 +333,7 @@ html,body,button,input,select,textarea{font-family:Outfit,"Helvetica Neue",syste
 <div id="ldr" style="position:fixed;inset:0;z-index:9999;background:#0b1014;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#e8eef2;font:700 28px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.18em;transition:opacity .6s ease"><div>LOADING</div><div style="width:min(420px,70vw)"><div style="height:10px;background:#1a2430;border-radius:999px;overflow:hidden;border:1px solid #2a3a44"><div id="ldrBar" style="height:100%;width:0%;background:linear-gradient(90deg,#3fe0b0,#7cf0d0);border-radius:999px;box-sizing:border-box;transition:none"></div></div><div id="ldrPct" style="margin-top:8px;text-align:center;font:800 14px/1.2 system-ui,sans-serif;letter-spacing:.12em;opacity:.85">0%</div></div></div><div id="fps"></div><div id="gimme"><div class="gb"><b>GIMME</b><span id="gimmeS"></span></div></div>
 <script type="text/x-tour" id="gsrc">
 'use strict';
-const VERSION='v1.14.5';
+const VERSION='v1.14.6';
 const TAU=Math.PI*2,DEG=Math.PI/180;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
 const pad=n=>String(n).padStart(2,'0');
@@ -4805,7 +4888,7 @@ function crNeedMount(){
   }catch(e){console.warn(e)}
 }
 {const _sc=showCareer;showCareer=function(){let out;try{out=_sc.apply(this,arguments)}catch(e){console.warn(e);try{const C=store('ts.career.bak');if(C){store('ts.career',C);toast&&toast('Career recovered','Loaded the last autosave',2600);return _sc.apply(this,arguments)}}catch(e2){}throw e}
-  try{crNeedMount();const p=$('crPlay');if(p&&!$('crCas')){const b=document.createElement('button');b.className='btn alt';b.id='crCas';b.style.marginTop='8px';b.innerHTML='Career Casino<small>Lottery · Blackjack · Texas Hold\'em — career money</small>';b.onclick=showCasino;p.after(b)}
+  try{crNeedMount();const p=$('crPlay');if(p&&!$('crCas')){const b=document.createElement('button');b.className='btn alt';b.id='crCas';b.style.marginTop='8px';b.innerHTML='Career Casino<small>Blackjack · Roulette · Reels · Over/Under — career money</small>';b.onclick=showCasino;p.after(b)}
     if(p&&!$('crEst')){const b=document.createElement('button');b.className='btn alt';b.id='crEst';b.style.marginTop='8px';const C=crLoad();const n=C&&C.est?Object.keys(C.est).filter(k=>C.est[k]).length:0;b.innerHTML=`Estate & staff<small>${n?n+' owned · money sinks with real effects':'Jet, home course, staff, brand, charity'}</small>`;b.onclick=showEstate;p.after(b)}
   }catch(e){console.warn(e)}return out}}
 {const _cr=crResult;crResult=function(){const r=_cr.apply(this,arguments);try{const bk=$('crBk');if(bk&&!$('crNeed')){const w=document.createElement('div');w.innerHTML=crNeedHtml(crLoad());bk.parentNode.insertBefore(w.firstElementChild,bk)}}catch(e){}return r}}
@@ -5020,46 +5103,511 @@ if(typeof loop==='function'){const _loop=loop;loop=function(now){try{tsPerfTick(
   }catch(e){}return _loop.apply(this,arguments)}}
 window.TS_PERF=TS_PERF;
 
-/* ---------- 13. Career Casino ---------- */
+/* ---------- 13. Career Casino (v1.14.6, Modern Clean) ---------- */
 function crCash(){const C=crLoad();return C&&Number.isFinite(+C.cash)?+C.cash:0}
 function crCashSet(n,why,delta){
   const C=crLoad();if(!C)return 0;
   C.cash=Math.max(0,Math.round(n));
-  const cas=C.casino||(C.casino={lot:0,lotW:0,lotSpent:0,bj:0,bjW:0,bjSpent:0,he:0,heW:0,heSpent:0,hist:[]});
+  const cas=C.casino||(C.casino={lot:0,lotW:0,lotSpent:0,bj:0,bjW:0,bjSpent:0,he:0,heW:0,heSpent:0,rou:0,rouW:0,rouSpent:0,sl:0,slW:0,slSpent:0,hl:0,hlW:0,hlSpent:0,hist:[]});
   if(why){cas.hist=cas.hist||[];cas.hist.push({t:Date.now(),why,delta:delta||0,cash:C.cash});if(cas.hist.length>80)cas.hist.shift()}
   crSave(C);return C.cash;
 }
-function crBetMax(){const c=crCash();return Math.max(50,Math.min(500000,Math.round(c*0.15/10)*10))}
-function crBetMin(){const c=crCash();return c>=50?50:0}
+function crBetMax(){const c=crCash();return Math.max(0,Math.min(500000,Math.round(c*0.15/10)*10))}
+function crBetMin(){const c=crCash();return c>=50?50:(c>=1?Math.min(c,50):0)}
+function casPresets(){const max=Math.min(crBetMax(),crCash());const raw=[50,100,250,500,1000,2500,5000,10000,25000,50000];return raw.filter(x=>x<=max&&x>0)}
+function casEnsure(C){C.casino=C.casino||{hist:[]};C.casino.hist=C.casino.hist||[];return C.casino}
+function casDebit(bet,kind){
+  bet=Math.round(+bet||0);
+  const C=crLoad();if(!C)return{ok:false,msg:'Start a career first'};
+  if(!Number.isFinite(bet)||bet<=0)return{ok:false,msg:'Enter a bet'};
+  const min=crBetMin(),max=Math.min(crBetMax(),C.cash);
+  if(bet<min)return{ok:false,msg:'Bet is below the minimum of '+crMoney(min)};
+  if(bet>max)return{ok:false,msg:'Bet is over the max of '+crMoney(max)};
+  if(C.cash<bet)return{ok:false,msg:'Not enough prize money'};
+  const cas=casEnsure(C);
+  C.cash=Math.max(0,Math.round(C.cash-bet));
+  if(kind){cas[kind]=(cas[kind]||0)+1;cas[kind+'Spent']=(cas[kind+'Spent']||0)+bet}
+  crSave(C);return{ok:true,bet,cash:C.cash};
+}
+function casCredit(amount,why,delta,kindW,kindDelta){
+  const C=crLoad();if(!C)return 0;
+  const cas=casEnsure(C);
+  C.cash=Math.max(0,Math.round(C.cash+Math.max(0,amount)));
+  if(kindW)cas[kindW]=(cas[kindW]||0)+(kindDelta||0);
+  if(why){cas.hist.push({t:Date.now(),why,delta:delta||0,cash:C.cash});if(cas.hist.length>80)cas.hist.shift()}
+  crSave(C);return C.cash;
+}
 function rngCrypto(){const a=new Uint32Array(1);(self.crypto||window.crypto).getRandomValues(a);return a[0]/4294967296}
 function rngInt(n){return Math.floor(rngCrypto()*n)}
+
+let _casAC=null;
+function casAudio(){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return null;if(!_casAC)_casAC=new Ctx();if(_casAC.state==='suspended')_casAC.resume();return _casAC}
+function casTone(freq,dur,type,gain,slide){
+  const ac=casAudio();if(!ac)return;
+  const o=ac.createOscillator(),g=ac.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(freq,ac.currentTime);
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,slide),ac.currentTime+dur);
+  g.gain.setValueAtTime(0.0001,ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(gain||0.06,ac.currentTime+0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+dur);
+  o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur+0.02);
+}
+function casSnd(kind){
+  try{
+    if(kind==='click')casTone(520,.06,'triangle',.04);
+    else if(kind==='deal')casTone(280,.08,'square',.03);
+    else if(kind==='spin'){casTone(180,.35,'sawtooth',.03,90);casTone(420,.4,'sine',.02,180)}
+    else if(kind==='win'){casTone(523,.12,'sine',.06);setTimeout(()=>casTone(659,.12,'sine',.06),90);setTimeout(()=>casTone(784,.22,'sine',.07),180)}
+    else if(kind==='lose')casTone(160,.28,'triangle',.05,90);
+    else if(kind==='chip')casTone(900,.04,'square',.025);
+  }catch(e){}
+}
+function casFlash(kind){
+  const el=document.querySelector('.cas-bank');if(!el)return;
+  el.classList.remove('win','lose');void el.offsetWidth;el.classList.add(kind==='win'?'win':'lose');
+  setTimeout(()=>el.classList.remove('win','lose'),600);
+}
+function casToast(msg,kind){
+  const el=$('casToast');if(!el)return;
+  el.className='cas-toast'+(kind?' '+kind:'');
+  el.innerHTML=msg||'';
+}
+
 function casShell(title,body,back){
   const C=crLoad();
-  const s=show('scSetup',`<div class="pn" id="casScr" style="max-width:860px"><div class="hdr"><button class="ib" id="casB">‹</button><h2>${title}</h2></div>
-    <div class="gnote">Career bankroll: <b style="color:#3fe0b0">${crMoney(C?C.cash:0)}</b>. Bets use career prize money and are saved to your career.</div>
-    ${body}</div>`);
-  $('casB').onclick=back||showCasino;return s;
+  const s=show('scSetup',`<div class="cas-root" id="casScr">
+    <div class="cas-top">
+      <button class="cas-back" id="casB" type="button" aria-label="Back">‹</button>
+      <h2>${title}</h2>
+      <div class="cas-bank" id="casBank"><small>Bankroll</small><b>${crMoney(C?C.cash:0)}</b></div>
+    </div>
+    <div class="cas-toast" id="casToast"></div>
+    ${body}
+  </div>`);
+  $('casB').onclick=back||showCasino;
+  return s;
 }
+function casRefreshBank(){const b=document.querySelector('#casBank b');if(b)b.textContent=crMoney(crCash())}
+function casEl(id){return document.getElementById(id)}
+function casSpinMs(ms){return window.__casQuick?80:ms}
+
 function showCasino(){
   const C=crLoad();if(!C){showCareer();return}
   const cas=C.casino||{};
-  const st=(k,v)=>`<div style="background:#121a20;border-radius:10px;padding:8px;text-align:center"><div style="font-size:11px;opacity:.65">${k}</div><div style="font-weight:800">${v}</div></div>`;
-  const hist=(cas.hist||[]).slice().reverse().slice(0,12);
-  casShell('Career Casino',`
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0">
-      ${st('LOTTERY',(cas.lot||0)+' tix · won '+crMoney(cas.lotW||0))}
-      ${st('BLACKJACK',(cas.bj||0)+' hands · '+(cas.bjW>=0?crMoney(cas.bjW||0):crMoney(cas.bjW)))}
-      ${st('HOLD\'EM',(cas.he||0)+' sessions · '+crMoney(cas.heW||0))}
+  const hist=(cas.hist||[]).slice().reverse().slice(0,8);
+  casShell('Casino',`
+    <p class="cas-note">Play with career prize money. Bets are capped at 15% of your bankroll (max ${crMoney(500000)}) so a hot streak cannot break the tour economy.</p>
+    <div class="cas-grid">
+      <button class="cas-tile" id="casBj"><span class="ico">🂡</span><h3>Blackjack</h3><p>Dealer stands on 17. Split and double. Blackjack pays 3:2.</p></button>
+      <button class="cas-tile" id="casRou"><span class="ico">◉</span><h3>Roulette</h3><p>European single-zero wheel. A real spin and a clear betting board.</p></button>
+      <button class="cas-tile" id="casSl"><span class="ico">⛳</span><h3>Tour Reels</h3><p>Three reels, five paylines, golf symbols, listed payouts.</p></button>
+      <button class="cas-tile" id="casHl"><span class="ico">🎲</span><h3>Over or Under</h3><p>Two dice. Bet over 7 or under 7. A seven is the house roll.</p></button>
     </div>
-    <button class="btn" id="casLot">Lottery<small>Several ticket tiers · long-shot jackpots · negative EV</small></button>
-    <button class="btn alt" id="casBj">Blackjack<small>Standard rules · crypto-random shoe</small></button>
-    <button class="btn alt" id="casHe">Texas Hold'em<small>Vs AI · buy-ins scale with your bankroll · showdown panel</small></button>
-    <div class="sec">Recent results</div>
-    ${hist.length?`<table style="width:100%;font-size:13px">${hist.map(h=>`<tr><td>${new Date(h.t).toLocaleDateString()}</td><td>${esc(h.why)}</td><td style="text-align:right;color:${h.delta>=0?'#3fe0b0':'#ff9a6a'}">${h.delta>=0?'+':''}${crMoney(h.delta)}</td></tr>`).join('')}</table>`:'<div class="gnote">No bets yet.</div>'}
-    <button class="btn alt c" id="casBack" style="margin-top:12px">Career</button>`);
-  $('casLot').onclick=showLottery;$('casBj').onclick=showBlackjack;$('casHe').onclick=showHoldem;$('casBack').onclick=showCareer;$('casB').onclick=showCareer;
+    <div class="cas-hist">
+      <h4>Recent results</h4>
+      ${hist.length?`<table>${hist.map(h=>`<tr><td>${new Date(h.t).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</td><td>${esc(h.why)}</td><td class="${h.delta>=0?'cas-plus':'cas-minus'}">${h.delta>=0?'+':''}${crMoney(h.delta)}</td></tr>`).join('')}</table>`:'<p class="cas-note">No bets yet. Pick a table.</p>'}
+    </div>
+    <div class="cas-actions"><button class="cas-btn alt" id="casBack">Back to career</button></div>`);
+  $('casBj').onclick=()=>{casSnd('click');showBlackjack()};
+  $('casRou').onclick=()=>{casSnd('click');showRoulette()};
+  $('casSl').onclick=()=>{casSnd('click');showSlots()};
+  $('casHl').onclick=()=>{casSnd('click');showHighLow()};
+  $('casBack').onclick=showCareer;$('casB').onclick=showCareer;
 }
 
+function casBetBar(id,def){
+  const min=crBetMin(),max=Math.min(crBetMax(),crCash());
+  const presets=casPresets();
+  const val=Math.min(Math.max(def||Math.min(200,max),min),max||0);
+  return `<div class="cas-row" id="${id}Row">
+    ${presets.map(p=>`<button type="button" class="cas-chip${p===val?' on':''}" data-bet="${p}">${crMoney(p)}</button>`).join('')}
+    ${max?`<button type="button" class="cas-chip" data-bet="${max}">Max ${crMoney(max)}</button>`:''}
+    <input id="${id}" type="number" min="${min}" max="${max}" step="50" value="${val}">
+  </div>`;
+}
+function casBindBet(id){
+  const inp=$(id);if(!inp)return;
+  const row=inp.closest('.cas-row');
+  const sync=()=>{const v=+inp.value||0;row.querySelectorAll('.cas-chip').forEach(c=>c.classList.toggle('on',+c.dataset.bet===v))};
+  row.addEventListener('click',e=>{const b=e.target.closest('[data-bet]');if(!b)return;inp.value=b.dataset.bet;casSnd('chip');sync()});
+  inp.addEventListener('input',sync);sync();
+}
+
+/* ===== Blackjack ===== */
+const BJ_SUITS=['♠','♥','♦','♣'];const BJ_RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+function shoeNew(){const d=[];for(let s=0;s<6;s++)for(const su of BJ_SUITS)for(const r of BJ_RANKS)d.push({r,su});
+  for(let i=d.length-1;i>0;i--){const j=rngInt(i+1);const t=d[i];d[i]=d[j];d[j]=t}return d}
+function bjVal(hand){let t=0,a=0;for(const c of hand){if(c.r==='A'){t+=11;a++}else if('JQK'.includes(c.r)||c.r==='10')t+=10;else t+=+c.r}
+  while(t>21&&a){t-=10;a--}return{t,soft:a>0}}
+function bjCard(c){if(!c||c.r==='?')return`<div class="cas-card back"></div>`;const red=c.su==='♥'||c.su==='♦';return`<div class="cas-card${red?' red':''}"><span>${c.r}</span><span>${c.su}</span></div>`}
+function bjTen(r){return r==='10'||r==='J'||r==='Q'||r==='K'}
+function bjPair(h){return h.length===2&&(h[0].r===h[1].r||(bjTen(h[0].r)&&bjTen(h[1].r)))}
+let BJ=null;
+function bjDealHand(){return{cards:[BJ.shoe.pop(),BJ.shoe.pop()],bet:BJ.unit,stand:false,bust:false,done:false,doubled:false,splitAces:false}}
+function bjStart(bet){
+  const d=casDebit(bet,'bj');if(!d.ok)return d;
+  BJ={shoe:shoeNew(),unit:bet,dealer:[],hands:[],active:0,done:false,msg:''};
+  BJ.hands=[bjDealHand()];
+  BJ.dealer=[BJ.shoe.pop(),BJ.shoe.pop()];
+  const p=bjVal(BJ.hands[0].cards).t,dv=bjVal(BJ.dealer).t;
+  if(p===21&&dv===21)bjFinishAll(0,'Push — both have blackjack');
+  else if(p===21){const pay=Math.round(bet*2.5);casCredit(pay,'Blackjack · Blackjack 3:2',pay-bet,'bjW',pay-bet);BJ.done=true;BJ.hands[0].done=true;BJ.msg='Blackjack pays 3:2'}
+  else if(dv===21){casCredit(0,'Blackjack · Dealer blackjack',-bet,'bjW',-bet);BJ.done=true;BJ.hands[0].done=true;BJ.msg='Dealer blackjack'}
+  return{ok:true};
+}
+function bjFinishAll(dummy,msg){/* used for opening BJ / push */
+  const Cbet=BJ.unit,pay=msg.indexOf('Push')===0?Cbet:0;
+  if(msg.indexOf('Push')===0)casCredit(pay,'Blackjack · '+msg,0,'bjW',0);
+  else if(!BJ.done)casCredit(0,'Blackjack · '+msg,-Cbet,'bjW',-Cbet);
+  BJ.done=true;BJ.hands.forEach(h=>h.done=true);BJ.msg=msg;
+}
+function bjCurrent(){return BJ&&BJ.hands[BJ.active]}
+function bjAdvance(){
+  if(!BJ||BJ.done)return;
+  let i=BJ.active;
+  while(i<BJ.hands.length&&(BJ.hands[i].done||BJ.hands[i].stand||BJ.hands[i].bust))i++;
+  if(i<BJ.hands.length){BJ.active=i;return}
+  /* dealer plays if any hand still live */
+  const live=BJ.hands.some(h=>!h.bust);
+  if(live){while(bjVal(BJ.dealer).t<17)BJ.dealer.push(BJ.shoe.pop())}
+  const d=bjVal(BJ.dealer).t,dbust=d>21;
+  let net=0,parts=[];
+  BJ.hands.forEach((h,idx)=>{
+    const p=bjVal(h.cards).t;
+    let pay=0,label;
+    if(h.bust){pay=0;label='bust';net-=h.bet}
+    else if(dbust){pay=h.bet*2;label='dealer bust';net+=h.bet}
+    else if(p>d){pay=h.bet*2;label=p+' over '+d;net+=h.bet}
+    else if(p===d){pay=h.bet;label='push';}
+    else{pay=0;label='dealer '+d;net-=h.bet}
+    casCredit(pay,null,0,null,0);
+    parts.push((BJ.hands.length>1?('Hand '+(idx+1)+' '):'')+label);
+    h.done=true;
+  });
+  const C=crLoad();casEnsure(C);C.casino.bjW=(C.casino.bjW||0)+net;
+  C.casino.hist.push({t:Date.now(),why:'Blackjack · '+parts.join(', '),delta:net,cash:C.cash});if(C.casino.hist.length>80)C.casino.hist.shift();
+  crSave(C);
+  BJ.done=true;BJ.msg=parts.join(' · ')+(net>0?('  +'+crMoney(net)):net<0?('  '+crMoney(net)):'  Push');
+}
+function bjHit(){
+  if(!BJ||BJ.done)return;const h=bjCurrent();if(!h||h.stand||h.bust)return;
+  if(h.splitAces)return;
+  h.cards.push(BJ.shoe.pop());casSnd('deal');
+  if(bjVal(h.cards).t>21){h.bust=true;h.done=true;bjAdvance()}
+}
+function bjStand(){if(!BJ||BJ.done)return;const h=bjCurrent();if(!h)return;h.stand=true;h.done=true;bjAdvance()}
+function bjDouble(){
+  if(!BJ||BJ.done)return;const h=bjCurrent();if(!h||h.cards.length!==2||h.doubled)return;
+  const d=casDebit(h.bet,'bj');if(!d.ok){casToast(d.msg,'lose');return}
+  h.bet*=2;h.doubled=true;h.cards.push(BJ.shoe.pop());casSnd('chip');
+  if(bjVal(h.cards).t>21){h.bust=true}
+  h.stand=true;h.done=true;bjAdvance();
+}
+function bjSplit(){
+  if(!BJ||BJ.done)return;const h=bjCurrent();if(!h||!bjPair(h.cards)||BJ.hands.length>=2)return;
+  const d=casDebit(h.bet,'bj');if(!d.ok){casToast(d.msg,'lose');return}
+  const c2=h.cards.pop();
+  const n={cards:[c2],bet:h.bet,stand:false,bust:false,done:false,doubled:false,splitAces:h.cards[0].r==='A'&&c2.r==='A'};
+  h.splitAces=n.splitAces;
+  h.cards.push(BJ.shoe.pop());n.cards.push(BJ.shoe.pop());
+  BJ.hands.splice(BJ.active+1,0,n);
+  casSnd('chip');
+  if(h.splitAces){h.stand=true;h.done=true;n.stand=true;n.done=true;BJ.active=BJ.hands.length;bjAdvance()}
+}
+function showBlackjack(){
+  const C=crLoad();if(!C){showCareer();return}
+  if(!BJ){
+    casShell('Blackjack',`
+      <p class="cas-note">Dealer stands on all 17s. Blackjack pays 3:2. Split once (including aces, one card each). Double on any first two cards.</p>
+      ${casBetBar('bjBet',200)}
+      <div class="cas-actions"><button class="cas-btn pri" id="bjDeal">Deal</button><button class="cas-btn alt" id="bjBk">Casino</button></div>`,showCasino);
+    casBindBet('bjBet');
+    $('bjBk').onclick=showCasino;
+    $('bjDeal').onclick=()=>{const r=bjStart(+($('bjBet').value)||0);if(!r.ok)casToast(r.msg,'lose');else{casSnd('deal');showBlackjack()}};
+    return;
+  }
+  const hide=!BJ.done;
+  const dCards=hide?[BJ.dealer[0],{r:'?'}]:BJ.dealer;
+  const dTot=BJ.done?bjVal(BJ.dealer).t:'';
+  casShell('Blackjack',`
+    <div class="cas-felt">
+      <h4>Dealer ${BJ.done?('· '+dTot):''}</h4>
+      <div class="cas-cards">${dCards.map(bjCard).join('')}</div>
+      <div class="cas-hands">${BJ.hands.map((h,i)=>`
+        <div class="cas-hand${i===BJ.active&&!BJ.done?' on':''}">
+          <div class="cas-sub">You · ${bjVal(h.cards).t}${h.bust?' bust':''} · bet ${crMoney(h.bet)}${BJ.hands.length>1?(' · hand '+(i+1)):''}</div>
+          <div class="cas-cards">${h.cards.map(bjCard).join('')}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+    ${BJ.done?`<div class="cas-actions"><button class="cas-btn pri" id="bjAgain">Next hand</button><button class="cas-btn alt" id="bjBk">Casino</button></div>`
+      :`<div class="cas-actions">
+          <button class="cas-btn pri" id="bjHit">Hit</button>
+          <button class="cas-btn alt" id="bjStay">Stand</button>
+          ${bjCurrent()&&bjCurrent().cards.length===2?`<button class="cas-btn alt" id="bjDbl">Double</button>`:''}
+          ${bjCurrent()&&bjPair(bjCurrent().cards)&&BJ.hands.length===1?`<button class="cas-btn alt" id="bjSpl">Split</button>`:''}
+          <button class="cas-btn alt" id="bjBk">Casino</button>
+        </div>`}`,showCasino);
+  if(BJ.done){
+    const win=BJ.msg.indexOf('+')>=0||/pays 3:2|dealer bust/i.test(BJ.msg);
+    const push=/push/i.test(BJ.msg)&&!win;
+    if(win){casSnd('win');casFlash('win');casToast(esc(BJ.msg),'win')}
+    else if(push){casToast(esc(BJ.msg))}
+    else{casSnd('lose');casFlash('lose');casToast(esc(BJ.msg),'lose')}
+  }
+  $('bjBk').onclick=()=>{if(BJ&&!BJ.done){/* bet already taken */}BJ=null;showCasino()};
+  if($('bjAgain'))$('bjAgain').onclick=()=>{BJ=null;showBlackjack()};
+  if($('bjHit'))$('bjHit').onclick=()=>{bjHit();showBlackjack()};
+  if($('bjStay'))$('bjStay').onclick=()=>{bjStand();showBlackjack()};
+  if($('bjDbl'))$('bjDbl').onclick=()=>{bjDouble();showBlackjack()};
+  if($('bjSpl'))$('bjSpl').onclick=()=>{bjSplit();showBlackjack()};
+}
+
+/* ===== Roulette (European) ===== */
+const ROU_ORDER=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+const ROU_RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+function rouColor(n){return n===0?'green':ROU_RED.has(n)?'red':'black'}
+function rouPayout(spot,n){
+  if(spot==='n'+n)return 36;
+  if(spot==='red')return ROU_RED.has(n)?2:0;
+  if(spot==='black')return (n&&!ROU_RED.has(n))?2:0;
+  if(spot==='even')return n&&n%2===0?2:0;
+  if(spot==='odd')return n%2===1?2:0;
+  if(spot==='low')return n>=1&&n<=18?2:0;
+  if(spot==='high')return n>=19&&n<=36?2:0;
+  if(spot==='d1')return n>=1&&n<=12?3:0;
+  if(spot==='d2')return n>=13&&n<=24?3:0;
+  if(spot==='d3')return n>=25&&n<=36?3:0;
+  if(spot==='c1')return n&&n%3===1?3:0;
+  if(spot==='c2')return n&&n%3===2?3:0;
+  if(spot==='c3')return n&&n%3===0?3:0;
+  return 0;
+}
+let ROU={bets:{},spinning:false,last:null};
+function rouGrad(){
+  const step=360/37;let parts=[],a=0;
+  for(const n of ROU_ORDER){
+    const col=n===0?'#1E6B48':ROU_RED.has(n)?'#A33B2B':'#1C1E1B';
+    parts.push(col+' '+a+'deg '+(a+step)+'deg');a+=step;
+  }
+  return 'conic-gradient('+parts.join(',')+')';
+}
+function showRoulette(){
+  const C=crLoad();if(!C){showCareer();return}
+  const cells=[];
+  cells.push(`<button type="button" class="cas-cell green" data-sp="n0" style="grid-column:1;grid-row:1/4">0</button>`);
+  for(let n=1;n<=36;n++){
+    const col=2+Math.floor((n-1)/3);
+    const row=3-((n-1)%3);
+    cells.push(`<button type="button" class="cas-cell ${rouColor(n)}" data-sp="n${n}" style="grid-column:${col};grid-row:${row}">${n}</button>`);
+  }
+  const betTotal=Object.values(ROU.bets).reduce((a,b)=>a+b,0);
+  casShell('Roulette',`
+    <p class="cas-note">European wheel (single zero). Straight-up pays 35:1, dozens and columns 2:1, even-money bets 1:1. Chip size is your selected bet. Total on the table cannot exceed your max bet.</p>
+    ${casBetBar('rouBet',100)}
+    <div class="cas-rou">
+      <div class="cas-wheel-wrap">
+        <div class="cas-wheel-pin"></div>
+        <div class="cas-wheel" id="rouWheel" style="background:${rouGrad()}"></div>
+        <div class="cas-wheel-hub" id="rouHub">${ROU.last==null?'—':ROU.last}</div>
+      </div>
+      <div>
+        <div class="cas-board" id="rouBoard">${cells.join('')}</div>
+        <div class="cas-out">
+          <button type="button" class="cas-cell" data-sp="d1">1–12</button>
+          <button type="button" class="cas-cell" data-sp="d2">13–24</button>
+          <button type="button" class="cas-cell" data-sp="d3">25–36</button>
+          <button type="button" class="cas-cell" data-sp="c1">Col 1</button>
+          <button type="button" class="cas-cell" data-sp="c2">Col 2</button>
+          <button type="button" class="cas-cell" data-sp="c3">Col 3</button>
+          <button type="button" class="cas-cell red" data-sp="red">Red</button>
+          <button type="button" class="cas-cell black" data-sp="black">Black</button>
+          <button type="button" class="cas-cell" data-sp="even">Even</button>
+          <button type="button" class="cas-cell" data-sp="odd">Odd</button>
+          <button type="button" class="cas-cell" data-sp="low">1–18</button>
+          <button type="button" class="cas-cell" data-sp="high">19–36</button>
+        </div>
+        <p class="cas-note" id="rouOn">On the table: ${crMoney(betTotal)}</p>
+      </div>
+    </div>
+    <div class="cas-actions">
+      <button class="cas-btn pri" id="rouSpin">Spin</button>
+      <button class="cas-btn alt" id="rouClear">Clear bets</button>
+      <button class="cas-btn alt" id="rouBk">Casino</button>
+    </div>`,showCasino);
+  casBindBet('rouBet');
+  const mark=()=>{document.querySelectorAll('[data-sp]').forEach(el=>el.classList.toggle('on',!!ROU.bets[el.dataset.sp]));const t=Object.values(ROU.bets).reduce((a,b)=>a+b,0);if($('rouOn'))$('rouOn').textContent='On the table: '+crMoney(t)};
+  mark();
+  const place=(sp)=>{
+    if(ROU.spinning)return;
+    const chip=Math.max(crBetMin(),Math.round(+($('rouBet').value)||0));
+    const next=(ROU.bets[sp]||0)+chip;
+    const total=Object.values({...ROU.bets,[sp]:next}).reduce((a,b)=>a+b,0);
+    const cap=Math.min(crBetMax(),crCash());
+    if(total>cap){casToast('That would go over your max bet of '+crMoney(cap),'lose');return}
+    if(chip>crCash()){casToast('Not enough prize money','lose');return}
+    ROU.bets[sp]=next;casSnd('chip');mark();
+  };
+  document.querySelectorAll('[data-sp]').forEach(el=>el.onclick=()=>place(el.dataset.sp));
+  $('rouClear').onclick=()=>{ROU.bets={};mark();casSnd('click')};
+  $('rouBk').onclick=()=>{if(!ROU.spinning)showCasino()};
+  $('rouSpin').onclick=()=>rouSpin();
+}
+function rouSpin(){
+  if(ROU.spinning)return;
+  const total=Object.values(ROU.bets).reduce((a,b)=>a+b,0);
+  if(!total){casToast('Place a bet first','lose');return}
+  const d=casDebit(total,'rou');if(!d.ok){casToast(d.msg,'lose');return}
+  casRefreshBank();
+  ROU.spinning=true;casSnd('spin');casToast('Ball is rolling…');
+  const n=ROU_ORDER[rngInt(37)];
+  const idx=ROU_ORDER.indexOf(n);
+  const deg=360*8+(360-idx*(360/37))- (360/37)/2;
+  const w=casEl('rouWheel');
+  try{if(w){w.classList.remove('spin');w.style.transform='rotate(0deg)';void w.offsetWidth;w.classList.add('spin');w.style.transform=`rotate(${deg}deg)`}}catch(e){}
+  setTimeout(()=>{
+    ROU.last=n;ROU.spinning=false;
+    if($('rouHub'))$('rouHub').textContent=String(n);
+    let pay=0;
+    for(const [sp,amt] of Object.entries(ROU.bets)){const m=rouPayout(sp,n);if(m)pay+=amt*m}
+    const net=pay-total;
+    casCredit(pay,'Roulette · '+n+' '+rouColor(n)+(net>=0?' win':' miss'),net,'rouW',net);
+    casRefreshBank();
+    ROU.bets={};
+    if(net>0){casSnd('win');casFlash('win');casToast(n+' '+rouColor(n)+' · you win '+crMoney(net),'win')}
+    else if(net===0){casToast(n+' '+rouColor(n)+' · push')}
+    else{casSnd('lose');casFlash('lose');casToast(n+' '+rouColor(n)+' · '+crMoney(net),'lose')}
+    /* refresh board marks without wiping the wheel position */
+    document.querySelectorAll('[data-sp]').forEach(el=>el.classList.remove('on'));
+    if($('rouOn'))$('rouOn').textContent='On the table: '+crMoney(0);
+  },casSpinMs(3300));
+}
+
+/* ===== Slots — Tour Reels ===== */
+const SL_SYMS=[
+  {id:'flag',g:'⛳',n:'Flag',w:2,p:[0,0,25]},
+  {id:'eagle',g:'🦅',n:'Eagle',w:3,p:[0,0,18]},
+  {id:'cup',g:'🏆',n:'Cup',w:4,p:[0,0,12]},
+  {id:'bird',g:'🐦',n:'Birdie',w:6,p:[0,2,8]},
+  {id:'ball',g:'⚪',n:'Ball',w:8,p:[0,1,5]},
+  {id:'tee',g:'📌',n:'Tee',w:10,p:[0,0,3]}
+];
+const SL_BAG=SL_SYMS.flatMap(s=>Array(s.w).fill(s.id));
+function slPick(){return SL_BAG[rngInt(SL_BAG.length)]}
+function slSym(id){return SL_SYMS.find(s=>s.id===id)||SL_SYMS[SL_SYMS.length-1]}
+function slLines(grid){
+  /* grid[reel][row] 3 reels x 3 rows, row 0 top */
+  const mid=1;
+  return [
+    [grid[0][mid],grid[1][mid],grid[2][mid]],
+    [grid[0][0],grid[1][0],grid[2][0]],
+    [grid[0][2],grid[1][2],grid[2][2]],
+    [grid[0][0],grid[1][mid],grid[2][2]],
+    [grid[0][2],grid[1][mid],grid[2][0]]
+  ];
+}
+function slWin(grid,bet){
+  let pay=0,hits=[];
+  slLines(grid).forEach((ln,i)=>{
+    if(ln[0]===ln[1]&&ln[1]===ln[2]){const s=slSym(ln[0]);const v=s.p[2]*bet;pay+=v;hits.push('Line '+(i+1)+' · 3 '+s.n+' +'+crMoney(v))}
+    else if(ln[0]===ln[1]&&slSym(ln[0]).p[1]){const s=slSym(ln[0]);const v=s.p[1]*bet;pay+=v;hits.push('Line '+(i+1)+' · 2 '+s.n+' +'+crMoney(v))}
+  });
+  return{pay,hits};
+}
+let SL={busy:false};
+function slStrip(){
+  /* long strip for animation */
+  const ids=[];for(let i=0;i<18;i++)ids.push(slPick());
+  return ids;
+}
+function showSlots(){
+  const C=crLoad();if(!C){showCareer();return}
+  casShell('Tour Reels',`
+    <p class="cas-note">Five paylines: top, middle, bottom, and both diagonals. Three Flags pay 25× your bet, Eagles 18×, Cups 12×, Birdies 8×, Balls 5×, Tees 3×. Two Birdies or Balls on a line still pay a little. The house keeps a small edge.</p>
+    ${casBetBar('slBet',100)}
+    <div class="cas-reels" id="slReels">${[0,1,2].map(i=>`<div class="cas-reel"><div class="cas-reel-inner" id="slR${i}">${slStrip().map(id=>`<div class="cas-sym">${slSym(id).g}</div>`).join('')}</div></div>`).join('')}</div>
+    <div class="cas-pay">${SL_SYMS.map(s=>`<div>${s.g} ${s.n} — ${s.p[2]}×${s.p[1]?(' · 2 = '+s.p[1]+'×'):''}</div>`).join('')}</div>
+    <div class="cas-actions"><button class="cas-btn pri" id="slSpin">Spin</button><button class="cas-btn alt" id="slBk">Casino</button></div>`,showCasino);
+  casBindBet('slBet');
+  $('slBk').onclick=()=>{if(!SL.busy)showCasino()};
+  $('slSpin').onclick=slSpin;
+}
+function slSpin(){
+  if(SL.busy)return;
+  const bet=+($('slBet').value)||0;
+  const d=casDebit(bet,'sl');if(!d.ok){casToast(d.msg,'lose');return}
+  casRefreshBank();
+  SL.busy=true;casSnd('spin');casToast('Reels are spinning…');
+  const grid=[[],[],[]];
+  for(let r=0;r<3;r++)for(let row=0;row<3;row++)grid[r][row]=slPick();
+  [0,1,2].forEach((r,i)=>{
+    const el=$('slR'+r);const strip=slStrip();
+    /* last three become the result rows 0,1,2 */
+    strip[strip.length-3]=grid[r][0];strip[strip.length-2]=grid[r][1];strip[strip.length-1]=grid[r][2];
+    el.style.transition='none';el.style.transform='translateY(0)';
+    el.innerHTML=strip.map(id=>`<div class="cas-sym">${slSym(id).g}</div>`).join('');
+    void el.offsetWidth;
+    const dest=-(strip.length-3)*70;
+    el.style.transition=`transform ${1.1+i*0.28}s cubic-bezier(.15,.7,.05,1)`;
+    el.style.transform=`translateY(${dest}px)`;
+  });
+  setTimeout(()=>{
+    const {pay,hits}=slWin(grid,bet);
+    const net=pay-bet;
+    casCredit(pay,'Tour Reels · '+(hits[0]||'no line'),net,'slW',net);
+    casRefreshBank();
+    SL.busy=false;
+    if(pay>0){casSnd('win');casFlash('win');casToast(hits.join(' · ')||('Won '+crMoney(pay)),'win')}
+    else{casSnd('lose');casFlash('lose');casToast('No payline · '+crMoney(-bet),'lose')}
+  },casSpinMs(2000));
+}
+
+/* ===== Over / Under 7 ===== */
+let HL={last:null,busy:false};
+function showHighLow(){
+  const C=crLoad();if(!C){showCareer();return}
+  casShell('Over or Under',`
+    <p class="cas-note">Two dice, 2 through 12. Bet Over 7 or Under 7 even money. A seven is a house roll and the bet is lost, which keeps a fair but honest edge — you cannot farm this table.</p>
+    ${casBetBar('hlBet',100)}
+    <div class="cas-hl" id="hlDice">
+      <div class="cas-card" id="hlD1">${HL.last?HL.last[0]:'·'}</div>
+      <div class="cas-card" id="hlD2">${HL.last?HL.last[1]:'·'}</div>
+    </div>
+    <div class="cas-sub" id="hlSum" style="text-align:center">${HL.last?('Total '+ (HL.last[0]+HL.last[1])):'Roll when you are ready'}</div>
+    <div class="cas-actions">
+      <button class="cas-btn pri" id="hlHi">Under 7</button>
+      <button class="cas-btn pri" id="hlLo">Over 7</button>
+      <button class="cas-btn alt" id="hlBk">Casino</button>
+    </div>`,showCasino);
+  casBindBet('hlBet');
+  $('hlBk').onclick=()=>{if(!HL.busy)showCasino()};
+  $('hlHi').onclick=()=>hlPlay('under');
+  $('hlLo').onclick=()=>hlPlay('over');
+}
+function hlPlay(dir){
+  if(HL.busy)return;
+  const bet=+($('hlBet').value)||0;
+  const d=casDebit(bet,'hl');if(!d.ok){casToast(d.msg,'lose');return}
+  casRefreshBank();
+  HL.busy=true;casSnd('spin');
+  const a=1+rngInt(6),b=1+rngInt(6),s=a+b;
+  HL.last=[a,b];
+  if($('hlD1'))$('hlD1').textContent=a;
+  if($('hlD2'))$('hlD2').textContent=b;
+  if($('hlSum'))$('hlSum').textContent='Total '+s;
+  const seven=s===7;
+  const win=!seven&&((dir==='over'&&s>7)||(dir==='under'&&s<7));
+  const pay=win?bet*2:0,net=pay-bet;
+  casCredit(pay,'Over/Under 7 · '+s+(win?' win':seven?' seven':' miss'),net,'hlW',net);
+  casRefreshBank();
+  setTimeout(()=>{
+    if(win){casSnd('win');casFlash('win');casToast(s+' · '+dir+' hits · +'+crMoney(net),'win')}
+    else{casSnd('lose');casFlash('lose');casToast(s+(seven?' · seven, house roll':' · not '+dir)+' · '+crMoney(net),'lose')}
+    HL.busy=false;
+  },casSpinMs(280));
+}
+
+/* keep lottery helpers for saves / tests */
 const LOT_TIERS=[
   {id:'quick',n:'Quick Pick',p:10,jack:25000,jodds:8e6,mids:[[100,800],[25,80],[10,18]]},
   {id:'club',n:'Club Special',p:50,jack:250000,jodds:6e6,mids:[[500,900],[100,70],[50,16]]},
@@ -5069,265 +5617,24 @@ const LOT_TIERS=[
 function lotPlay(id){
   const C=crLoad();const T=LOT_TIERS.find(x=>x.id===id);if(!C||!T)return{ok:false,msg:'No ticket'};
   if(C.cash<T.p)return{ok:false,msg:'Not enough prize money'};
-  C.cash-=T.p;C.casino=C.casino||{hist:[]};C.casino.lot=(C.casino.lot||0)+1;C.casino.lotSpent=(C.casino.lotSpent||0)+T.p;
+  C.cash=Math.max(0,C.cash-T.p);const cas=casEnsure(C);cas.lot=(cas.lot||0)+1;cas.lotSpent=(cas.lotSpent||0)+T.p;
   const u=rngCrypto();
   let win=0,label='No prize';
   if(u<1/T.jodds){win=T.jack;label='JACKPOT'}
-  else{
-    let acc=1/T.jodds;
-    for(const [amt,odds] of T.mids){acc+=1/odds;if(u<acc){win=amt;label='Won '+crMoney(amt);break}}
-  }
-  C.cash+=win;C.casino.lotW=(C.casino.lotW||0)+win;
-  const delta=win-T.p;C.casino.hist=C.casino.hist||[];C.casino.hist.push({t:Date.now(),why:'Lottery '+T.n+(win?(' · '+label):' · miss'),delta,cash:C.cash});if(C.casino.hist.length>80)C.casino.hist.shift();
-  crSave(C);return{ok:true,win,label,delta,tier:T};
-}
-function showLottery(){
-  const C=crLoad();if(!C){showCareer();return}
-  const rows=LOT_TIERS.map(T=>`<div style="background:#121a20;border-radius:12px;padding:9px 10px;display:flex;justify-content:space-between;gap:8px;align-items:center">
-    <div><div style="font-weight:800">${esc(T.n)} · ${crMoney(T.p)}</div><div style="font-size:12px;opacity:.75">Jackpot ${crMoney(T.jack)} · about 1 in ${Math.round(T.jodds).toLocaleString()} · small prizes more often, still a losing ticket long-run</div></div>
-    <button class="btn" data-lot="${T.id}" style="padding:6px 10px;margin:0;width:auto;${C.cash<T.p?'opacity:.45':''}">Buy</button></div>`).join('');
-  casShell('Lottery',`<div style="display:grid;gap:8px;margin-top:8px">${rows}</div><div id="lotMsg" class="gnote"></div><button class="btn alt c" id="lotBk" style="margin-top:10px">Casino</button>`,showCasino);
-  $('lotBk').onclick=showCasino;
-  $('casScr').addEventListener('click',e=>{const b=e.target.closest('[data-lot]');if(!b)return;const r=lotPlay(b.dataset.lot);const m=$('lotMsg');
-    if(!r.ok)m.textContent=r.msg;else{m.innerHTML=r.win?`<b style="color:#3fe0b0">${esc(r.label)}</b> · net ${r.delta>=0?'+':''}${crMoney(r.delta)}`:`No prize · ${crMoney(r.tier.p)} ticket. Net ${crMoney(r.delta)}`;showLottery();if($('lotMsg'))$('lotMsg').innerHTML=m.innerHTML}});
+  else{let acc=1/T.jodds;for(const [amt,odds] of T.mids){acc+=1/odds;if(u<acc){win=amt;label='Won '+crMoney(amt);break}}}
+  C.cash=Math.max(0,C.cash+win);cas.lotW=(cas.lotW||0)+win;
+  const delta=win-T.p;cas.hist.push({t:Date.now(),why:'Lottery '+T.n+(win?(' · '+label):' · miss'),delta,cash:C.cash});if(cas.hist.length>80)cas.hist.shift();
+  crSave(C);return{ok:true,win,label,delta,tier:T,cash:C.cash};
 }
 
-/* Blackjack */
-const BJ_SUITS=['♠','♥','♦','♣'];const BJ_RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-function shoeNew(){const d=[];for(let s=0;s<6;s++)for(const su of BJ_SUITS)for(const r of BJ_RANKS)d.push({r,su});
-  for(let i=d.length-1;i>1;i--){const j=rngInt(i+1);const t=d[i];d[i]=d[j];d[j]=t}return d}
-function bjVal(hand){let t=0,a=0;for(const c of hand){if(c.r==='A'){t+=11;a++}else if('JQK'.includes(c.r)||c.r==='10')t+=10;else t+=+c.r}
-  while(t>21&&a){t-=10;a--}return{t,soft:a>0}}
-function bjCard(c){const red=c.su==='♥'||c.su==='♦';return`<span style="display:inline-block;min-width:36px;padding:4px 6px;margin:2px;border-radius:6px;background:#f4f0e6;color:${red?'#c21414':'#111'};font-weight:800">${c.r}${c.su}</span>`}
-let BJ=null;
-function bjStart(bet){
-  const C=crLoad();if(!C||C.cash<bet)return false;
-  C.cash-=bet;C.casino=C.casino||{};C.casino.bj=(C.casino.bj||0)+1;C.casino.bjSpent=(C.casino.bjSpent||0)+bet;crSave(C);
-  const shoe=shoeNew();const p=[shoe.pop(),shoe.pop()],d=[shoe.pop(),shoe.pop()];
-  BJ={shoe,p,d,bet,done:false,msg:'',win:0};bjEvalStart();return true;
-}
-function bjEvalStart(){
-  const pv=bjVal(BJ.p).t,dv=bjVal(BJ.d).t;
-  if(pv===21&&dv===21)bjSettle(0,'Push — both blackjack');
-  else if(pv===21)bjSettle(Math.round(BJ.bet*2.5),'Blackjack! 3:2');
-  else if(dv===21)bjSettle(0,'Dealer blackjack');
-}
-function bjSettle(payout,msg){
-  BJ.done=true;BJ.msg=msg;BJ.win=payout-BJ.bet;
-  const C=crLoad();C.cash+=payout;C.casino.bjW=(C.casino.bjW||0)+BJ.win;
-  C.casino.hist.push({t:Date.now(),why:'Blackjack · '+msg,delta:BJ.win,cash:C.cash});if(C.casino.hist.length>80)C.casino.hist.shift();
-  crSave(C);
-}
-function bjHit(){if(!BJ||BJ.done)return;BJ.p.push(BJ.shoe.pop());if(bjVal(BJ.p).t>21)bjSettle(0,'Bust')}
-function bjStand(){
-  if(!BJ||BJ.done)return;
-  while(bjVal(BJ.d).t<17)BJ.d.push(BJ.shoe.pop());
-  const p=bjVal(BJ.p).t,d=bjVal(BJ.d).t;
-  if(d>21)bjSettle(BJ.bet*2,'Dealer busts');
-  else if(p>d)bjSettle(BJ.bet*2,'You win '+p+' over '+d);
-  else if(p===d)bjSettle(BJ.bet,'Push');
-  else bjSettle(0,'Dealer '+d+' beats '+p);
-}
-function bjDouble(){
-  if(!BJ||BJ.done||BJ.p.length!==2)return;
-  const C=crLoad();if(C.cash<BJ.bet){BJ.msg='Not enough to double';return}
-  C.cash-=BJ.bet;C.casino.bjSpent=(C.casino.bjSpent||0)+BJ.bet;crSave(C);BJ.bet*=2;bjHit();if(!BJ.done)bjStand();
-}
-function showBlackjack(){
-  const C=crLoad();if(!C){showCareer();return}
-  const min=crBetMin(),max=Math.min(crBetMax(),C.cash);
-  if(!BJ){
-    casShell('Blackjack',`<div class="gnote">Standard rules: dealer stands on 17, blackjack pays 3:2, double on first two cards. Crypto-random 6-deck shoe. Min ${crMoney(min)} · max ${crMoney(max)}.</div>
-      <div style="display:flex;gap:8px;align-items:center;margin-top:10px"><label>Bet</label><input id="bjBet" type="number" min="${min}" max="${max}" step="50" value="${Math.min(Math.max(min,200),max)}" style="flex:1;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#121a20;color:#fff"><button class="btn" id="bjDeal">Deal</button></div>
-      <div id="bjMsg" class="gnote"></div><button class="btn alt c" id="bjBk" style="margin-top:10px">Casino</button>`,showCasino);
-    $('bjBk').onclick=showCasino;
-    $('bjDeal').onclick=()=>{const bet=clamp(+($('bjBet').value)||0,min,max);if(bet<min){$('bjMsg').textContent='Bet is below the minimum.';return}if(bjStart(bet))showBlackjack();else $('bjMsg').textContent='Not enough prize money.'};
-    return;
-  }
-  const hide=BJ.done?false:true;
-  const dShow=hide?[BJ.d[0],{r:'?',su:''}]:BJ.d;
-  casShell('Blackjack',`
-    <div>Dealer${BJ.done?' · '+bjVal(BJ.d).t:''}</div><div style="margin:4px 0 10px">${dShow.map(c=>c.r==='?'?'<span style="display:inline-block;min-width:36px;padding:4px 6px;margin:2px;border-radius:6px;background:#1a3040;color:#889">?</span>':bjCard(c)).join('')}</div>
-    <div>You · ${bjVal(BJ.p).t} · bet ${crMoney(BJ.bet)}</div><div style="margin:4px 0 10px">${BJ.p.map(bjCard).join('')}</div>
-    <div id="bjMsg" class="gnote">${esc(BJ.msg||'')}${BJ.done?(BJ.win>0?' · <b style="color:#3fe0b0">'+crMoney(BJ.win)+'</b>':BJ.win<0?' · <b style="color:#ff9a6a">'+crMoney(BJ.win)+'</b>':' · push'):''}</div>
-    ${BJ.done?`<button class="btn" id="bjAgain">Next hand</button>`:`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bjHit">Hit</button><button class="btn alt" id="bjStay">Stand</button>${BJ.p.length===2?`<button class="btn alt" id="bjDbl">Double</button>`:''}</div>`}
-    <button class="btn alt c" id="bjBk" style="margin-top:10px">Casino</button>`,showCasino);
-  $('bjBk').onclick=()=>{if(BJ&&!BJ.done){/* mid-hand leave keeps bet already taken */}BJ=null;showCasino()};
-  if($('bjAgain'))$('bjAgain').onclick=()=>{BJ=null;showBlackjack()};
-  if($('bjHit'))$('bjHit').onclick=()=>{bjHit();showBlackjack()};
-  if($('bjStay'))$('bjStay').onclick=()=>{bjStand();showBlackjack()};
-  if($('bjDbl'))$('bjDbl').onclick=()=>{bjDouble();showBlackjack()};
-}
+function showHoldem(){showCasino();setTimeout(()=>casToast('Texas Hold\'em has been retired from the floor. Your old results stay in the history.'),0)}
+window.showCasino=showCasino;window.showBlackjack=showBlackjack;window.showRoulette=showRoulette;window.showSlots=showSlots;window.showHighLow=showHighLow;window.showHoldem=showHoldem;window.showLottery=showCasino;
 
-/* Texas Hold'em vs AI */
-const HE_RANK=['2','3','4','5','6','7','8','9','T','J','Q','K','A'];
-function heDeck(){const d=[];for(const su of BJ_SUITS)for(const r of HE_RANK)d.push({r,su});
-  for(let i=d.length-1;i>0;i--){const j=rngInt(i+1);const t=d[i];d[i]=d[j];d[j]=t}return d}
-function heVal(rank){return HE_RANK.indexOf(rank)}
-function heScore(cards){
-  /* best 5 of 7 — returns [cat, ...kickers] higher better. cat: 8=SF ... 0=high */
-  const n=cards.length;let best=[0];
-  const idx=[];for(let i=0;i<n;i++)idx.push(i);
-  const pick=function(start,need,cur){
-    if(need===0){const h=cur.map(i=>cards[i]);const s=heFive(h);if(heCmp(s,best)>0)best=s;return}
-    for(let i=start;i<=n-need;i++){cur.push(idx[i]);pick(i+1,need-1,cur);cur.pop()}
-  };
-  if(n<5)return[0];
-  if(n===5)return heFive(cards);
-  pick(0,5,[]);return best;
-}
-function heFive(h){
-  const vs=h.map(c=>heVal(c.r)).sort((a,b)=>b-a);
-  const suits={};for(const c of h)suits[c.su]=(suits[c.su]||0)+1;
-  const flush=Object.keys(suits).some(s=>suits[s]===5);
-  const uniq=[...new Set(vs)];
-  const isStr=()=>{const u=uniq.slice().sort((a,b)=>b-a);if(u.length<5)return false;
-    if(u[0]-u[4]===4&&u.length===5)return u[0];
-    if(u.includes(12)&&u.includes(0)&&u.includes(1)&&u.includes(2)&&u.includes(3))return 3;/* A-5 */
-    return false};
-  const str=isStr();
-  const cnt={};for(const v of vs)cnt[v]=(cnt[v]||0)+1;
-  const groups=Object.keys(cnt).map(Number).sort((a,b)=>cnt[b]-cnt[a]||b-a);
-  if(flush&&str)return[8,str];
-  if(cnt[groups[0]]===4)return[7,groups[0],groups[1]];
-  if(cnt[groups[0]]===3&&cnt[groups[1]]===2)return[6,groups[0],groups[1]];
-  if(flush)return[5,...vs];
-  if(str)return[4,str];
-  if(cnt[groups[0]]===3)return[3,groups[0],...groups.slice(1)];
-  if(cnt[groups[0]]===2&&cnt[groups[1]]===2)return[2,Math.max(groups[0],groups[1]),Math.min(groups[0],groups[1]),groups[2]];
-  if(cnt[groups[0]]===2)return[1,groups[0],...groups.slice(1)];
-  return[0,...vs];
-}
-function heCmp(a,b){const n=Math.max(a.length,b.length);for(let i=0;i<n;i++){const d=(a[i]||0)-(b[i]||0);if(d)return d}return 0}
-const HE_LAB=['High card','Pair','Two pair','Trips','Straight','Flush','Full house','Quads','Straight flush'];
-function hePretty(s){return HE_LAB[s[0]]||'Hand'}
-function heCard(c){const red=c.su==='♥'||c.su==='♦';return`<span style="display:inline-block;min-width:36px;padding:4px 6px;margin:2px;border-radius:6px;background:#f4f0e6;color:${red?'#c21414':'#111'};font-weight:800">${c.r==='T'?'10':c.r}${c.su}</span>`}
-let HE=null;
-function heBuyins(){
-  const c=crCash();const opts=[1000,5000,25000,100000,500000,2000000].filter(x=>c>=x);
-  if(!opts.length&&c>=200)opts.push(Math.max(200,Math.floor(c/5/50)*50));
-  return opts;
-}
-function heStart(buy){
-  const C=crLoad();if(!C||C.cash<buy)return false;
-  C.cash-=buy;C.casino=C.casino||{};C.casino.he=(C.casino.he||0)+1;C.casino.heSpent=(C.casino.heSpent||0)+buy;crSave(C);
-  const deck=heDeck();
-  const names=['You','Dex Harlan','Jules Marchetti','Kenji Sato'];
-  const ply=[];
-  for(let i=0;i<4;i++)ply.push({n:names[i],me:i===0,hole:[deck.pop(),deck.pop()],stack:buy,in:true,bet:0,folded:false});
-  HE={deck,ply,board:[],pot:0,buy,street:0,done:false,log:[],show:null,toAct:0,bet:Math.max(20,Math.round(buy/50)),need:0};
-  hePost();return true;
-}
-function hePost(){
-  const sb=Math.max(10,Math.round(HE.buy/100)),bb=sb*2;
-  /* player 3 SB, 1 BB for simplicity — actually 1=SB 2=BB if 4-handed, you are 0 button */
-  HE.ply[1].stack-=sb;HE.ply[1].bet=sb;HE.ply[2].stack-=bb;HE.ply[2].bet=bb;HE.pot=sb+bb;HE.need=bb;HE.toAct=3;HE.log.push('Blinds '+crMoney(sb)+' / '+crMoney(bb));
-  heAdvanceAI();
-}
-function heAlive(){return HE.ply.filter(p=>p.in&&!p.folded)}
-function heAdvanceAI(){
-  /* run AI until it's you or street ends */
-  let guard=0;
-  while(HE&&!HE.done&&guard++<40){
-    const p=HE.ply[HE.toAct];
-    if(!p||p.folded||!p.in){heNext();continue}
-    if(p.me)return;
-    heAI(p);heNext();
-    if(heStreetDone()){heNextStreet();if(HE.done)return}
-  }
-}
-function heStreetDone(){
-  const a=heAlive();if(a.length<=1)return true;
-  const need=Math.max(...HE.ply.map(p=>p.bet));
-  return a.every(p=>p.bet===need||p.stack===0)&&HE.acted;
-}
-function heNext(){do{HE.toAct=(HE.toAct+1)%HE.ply.length}while(HE.ply[HE.toAct].folded||!HE.ply[HE.toAct].in)}
-function heAI(p){
-  const all=p.hole.concat(HE.board);const s=HE.board.length?heScore(all):[p.hole[0]&&p.hole[0].r===p.hole[1].r?1:0,Math.max(heVal(p.hole[0].r),heVal(p.hole[1].r))];
-  const str=s[0]+(s[1]||0)/20;const toCall=Math.max(0,HE.need-p.bet);
-  const r=rngCrypto();
-  if(toCall>0){
-    if(str<.4&&r<.55){p.folded=true;HE.log.push(p.n+' folds');return}
-    if(str>2&&p.stack>toCall&&r<.4){const raise=Math.min(p.stack,toCall+HE.bet*2);hePut(p,toCall+raise);HE.log.push(p.n+' raises to '+crMoney(p.bet));return}
-    const call=Math.min(p.stack,toCall);hePut(p,call);HE.log.push(p.n+(call===p.stack?' all-in':' calls '+crMoney(call)));return;
-  }
-  if(str>1.5&&r<.45){const raise=Math.min(p.stack,HE.bet*2);hePut(p,raise);HE.log.push(p.n+' bets '+crMoney(raise))}
-  else HE.log.push(p.n+' checks');
-}
-function hePut(p,amt){amt=Math.max(0,Math.min(p.stack,amt));p.stack-=amt;p.bet+=amt;HE.pot+=amt;if(p.bet>HE.need)HE.need=p.bet;HE.acted=1}
-function heAct(kind){
-  if(!HE||HE.done)return;const p=HE.ply[0];if(HE.toAct!==0||p.folded)return;
-  const toCall=Math.max(0,HE.need-p.bet);
-  if(kind==='fold'){p.folded=true;HE.log.push('You fold')}
-  else if(kind==='call'){const a=Math.min(p.stack,toCall||0);if(toCall===0)HE.log.push('You check');else{hePut(p,a);HE.log.push('You '+(p.stack===0?'all-in':'call '+crMoney(a)))}}
-  else if(kind==='raise'){const a=Math.min(p.stack,toCall+HE.bet*2);hePut(p,a);HE.log.push('You raise to '+crMoney(p.bet))}
-  HE.acted=1;heNext();if(heStreetDone())heNextStreet();else heAdvanceAI();
-}
-function heNextStreet(){
-  const a=heAlive();
-  if(a.length<=1){heShowdown();return}
-  HE.ply.forEach(p=>p.bet=0);HE.need=0;HE.acted=0;
-  if(HE.street===0){HE.board.push(HE.deck.pop(),HE.deck.pop(),HE.deck.pop());HE.street=1;HE.log.push('Flop')}
-  else if(HE.street===1){HE.board.push(HE.deck.pop());HE.street=2;HE.log.push('Turn')}
-  else if(HE.street===2){HE.board.push(HE.deck.pop());HE.street=3;HE.log.push('River')}
-  else{heShowdown();return}
-  HE.toAct=HE.ply.findIndex(p=>!p.folded&&p.in);heAdvanceAI();if(!HE.done&&heStreetDone()&&HE.street>=3)heShowdown();
-}
-function heShowdown(){
-  HE.done=true;
-  const a=heAlive();
-  const rows=a.map(p=>{const s=heScore(p.hole.concat(HE.board));return{p,s,lab:hePretty(s)}});
-  rows.sort((x,y)=>heCmp(y.s,x.s));
-  const best=rows[0].s;const winners=rows.filter(r=>heCmp(r.s,best)===0);
-  const share=Math.floor(HE.pot/winners.length);
-  winners.forEach(w=>w.p.stack+=share);
-  const you=HE.ply[0];const delta=you.stack-HE.buy;
-  HE.show={rows,winners,share,delta,you:you.stack};
-  const C=crLoad();C.cash+=you.stack;C.casino.heW=(C.casino.heW||0)+delta;
-  C.casino.hist.push({t:Date.now(),why:"Hold'em · "+(delta>0?'won':delta<0?'lost':'even')+' '+hePretty(heScore(you.hole.concat(HE.board))),delta,cash:C.cash});
-  if(C.casino.hist.length>80)C.casino.hist.shift();crSave(C);
-}
-function showHoldem(){
-  const C=crLoad();if(!C){showCareer();return}
-  if(!HE){
-    const opts=heBuyins();
-    casShell("Texas Hold'em",`<div class="gnote">Four-handed vs tour AI. Blinds scale with the buy-in. A clear showdown panel lists every live hand at the end. Leftover chips cash back into your career.</div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${opts.length?opts.map(b=>`<button class="btn" data-he="${b}">Buy in ${crMoney(b)}</button>`).join(''):'<div>You need a little more prize money to sit down.</div>'}</div>
-      <button class="btn alt c" id="heBk" style="margin-top:10px">Casino</button>`,showCasino);
-    $('heBk').onclick=showCasino;
-    $('casScr').addEventListener('click',e=>{const b=e.target.closest('[data-he]');if(!b)return;if(heStart(+b.dataset.he))showHoldem();});
-    return;
-  }
-  const you=HE.ply[0];
-  const board=HE.board.length?HE.board.map(heCard).join(''):'<span style="opacity:.6">No board yet</span>';
-  let show='';
-  if(HE.show){
-    show=`<div id="heShow" style="background:#121a20;border:2px solid #ffd24a;border-radius:12px;padding:10px;margin:10px 0">
-      <div style="font-weight:900;color:#ffd24a">SHOWDOWN</div>
-      <div style="font-size:13px;margin:6px 0">Pot ${crMoney(HE.pot)} · your stack cashes ${crMoney(HE.show.you)} · net <b style="color:${HE.show.delta>=0?'#3fe0b0':'#ff9a6a'}">${HE.show.delta>=0?'+':''}${crMoney(HE.show.delta)}</b></div>
-      <table style="width:100%;font-size:13px">${HE.show.rows.map(r=>`<tr style="${r.p.me?'color:#3fe0b0;font-weight:800':''}${HE.show.winners.includes(r)?'background:rgba(255,210,74,.12)':''}"><td>${esc(r.p.n)}${r.p.me?' (you)':''}${HE.show.winners.includes(r)?' · WINS':''}</td><td>${r.p.hole.map(heCard).join('')}</td><td>${esc(r.lab)}</td></tr>`).join('')}</table>
-      <div style="margin-top:6px;font-size:12px;opacity:.8">Board ${HE.board.map(heCard).join('')}</div></div>`;
-  }
-  const toCall=Math.max(0,HE.need-you.bet);
-  casShell("Texas Hold'em",`
-    <div style="margin-top:4px"><b>Board</b><div>${board}</div></div>
-    <div style="margin-top:8px"><b>Your hand</b><div>${you.hole.map(heCard).join('')} · stack ${crMoney(you.stack)} · pot ${crMoney(HE.pot)}</div></div>
-    <div style="margin-top:8px;font-size:13px">${HE.ply.map(p=>`<div style="opacity:${p.folded?.4:1}">${p.me?'You':esc(p.n)}${p.folded?' (folded)':''} · ${crMoney(p.stack)}${HE.toAct===HE.ply.indexOf(p)&&!HE.done?' · to act':''}</div>`).join('')}</div>
-    ${show}
-    <div class="gnote" style="max-height:80px;overflow:auto">${HE.log.slice(-8).map(esc).join('<br>')}</div>
-    ${HE.done?`<button class="btn" id="heAgain">New table</button>`:(!you.folded&&HE.toAct===0?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" id="heFold">Fold</button><button class="btn" id="heCall">${toCall?('Call '+crMoney(toCall)):'Check'}</button><button class="btn alt" id="heRaise">Raise</button></div>`:'<div class="gnote">AI is acting…</div>')}
-    <button class="btn alt c" id="heBk" style="margin-top:10px">Casino</button>`,showCasino);
-  $('heBk').onclick=()=>{if(HE&&!HE.done){/* mid-hand: cash current stack? keep it simple — cash out remaining */const C2=crLoad();C2.cash+=HE.ply[0].stack;C2.casino.heW=(C2.casino.heW||0)+(HE.ply[0].stack-HE.buy);C2.casino.hist.push({t:Date.now(),why:"Hold'em · left table",delta:HE.ply[0].stack-HE.buy,cash:C2.cash});crSave(C2)}HE=null;showCasino()};
-  if($('heAgain'))$('heAgain').onclick=()=>{HE=null;showHoldem()};
-  if($('heFold'))$('heFold').onclick=()=>{heAct('fold');showHoldem()};
-  if($('heCall'))$('heCall').onclick=()=>{heAct('call');showHoldem()};
-  if($('heRaise'))$('heRaise').onclick=()=>{heAct('raise');showHoldem()};
-  if(HE&&!HE.done&&HE.toAct!==0)setTimeout(()=>{try{if(HE&&!HE.done){heAdvanceAI();showHoldem()}}catch(e){}},180);
-}
-
-window.showCasino=showCasino;window.showLottery=showLottery;window.showBlackjack=showBlackjack;window.showHoldem=showHoldem;
-window.lotPlay=lotPlay;window.heScore=heScore;window.heFive=heFive;window.heCmp=heCmp;window.bjVal=bjVal;window.rngCrypto=rngCrypto;
-window.ESTATE=ESTATE;window.SHOP_V12=SHOP_V12;window.crNeedHtml=crNeedHtml;window.crEstBuy=crEstBuy;window.LOT_TIERS=LOT_TIERS;
+window.lotPlay=lotPlay;window.bjVal=bjVal;window.rngCrypto=rngCrypto;window.LOT_TIERS=LOT_TIERS;
+window.casDebit=casDebit;window.casCredit=casCredit;window.crCash=crCash;window.crBetMax=crBetMax;
+window.bjStart=bjStart;window.bjHit=bjHit;window.bjStand=bjStand;window.bjDouble=bjDouble;window.bjSplit=bjSplit;
+window.rouSpin=rouSpin;window.slSpin=slSpin;window.hlPlay=hlPlay;window.ROU=ROU;window.SL=SL;window.HL=HL;Object.defineProperty(window,'BJ',{get(){return BJ},set(v){BJ=v}});
+window.ESTATE=ESTATE;window.SHOP_V12=SHOP_V12;window.crNeedHtml=crNeedHtml;window.crEstBuy=crEstBuy;
 
 }catch(e){console.warn('v1.12 init',e)}
 })();
