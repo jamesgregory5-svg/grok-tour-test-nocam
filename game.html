@@ -67,8 +67,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #strike .st{font-size:10px;letter-spacing:.16em;font-weight:900;opacity:.8;text-align:center}
 #strike canvas{display:block;margin:3px auto 4px}
 #strike .sr{display:flex;justify-content:space-between;font-size:11px;line-height:1.5}#strike .sr span{opacity:.7;font-weight:800;letter-spacing:.08em;font-size:9.5px}#strike .sr b{font-weight:900;font-variant-numeric:tabular-nums}
-#hud.fly #meter,#hud.fly #clubs,#hud.fly #rec,#hud.fly #shape,#hud.fly #hint,#hud.fly #putt,#hud.fly #acts{opacity:0!important;pointer-events:none!important;transition:opacity .3s}
-#meter,#clubs,#rec,#shape,#acts{transition:opacity .3s}
+/* v1.14.8: meter and related shot UI fade out/in over ~1s after a stroke (no instant hide) */
+#meter{opacity:1;transition:opacity 1s ease}
+#hud.fly #meter,#hud.fly #clubs,#hud.fly #rec,#hud.fly #shape,#hud.fly #hint,#hud.fly #putt,#hud.fly #acts{opacity:0!important;pointer-events:none!important;transition:opacity 1s ease}
+#clubs,#rec,#shape,#acts{transition:opacity 1s ease}
 #hud.intro #shot,#hud.intro #lm,#hud.intro #clubs,#hud.intro #acts,#hud.intro #meter,#hud.intro #strike,#hud.intro #shape,#hud.intro #hint,#hud.intro #rec,#hud.intro #putt{display:none!important}
 #shape{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:calc(60px + env(safe-area-inset-bottom));display:flex;gap:3px;pointer-events:auto}
 #shape button{font-size:10px;font-weight:900;letter-spacing:.06em;padding:6px 7px;border-radius:8px;background:rgba(8,14,18,.66);border:1px solid var(--line)}
@@ -401,7 +403,7 @@ html,body,button,input,select,textarea{font-family:Outfit,"Helvetica Neue",syste
 <div id="ldr" style="position:fixed;inset:0;z-index:9999;background:#0b1014;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#e8eef2;font:700 28px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.18em;transition:opacity .6s ease"><div>LOADING</div><div style="width:min(420px,70vw)"><div style="height:10px;background:#1a2430;border-radius:999px;overflow:hidden;border:1px solid #2a3a44"><div id="ldrBar" style="height:100%;width:0%;background:linear-gradient(90deg,#3fe0b0,#7cf0d0);border-radius:999px;box-sizing:border-box;transition:none"></div></div><div id="ldrPct" style="margin-top:8px;text-align:center;font:800 14px/1.2 system-ui,sans-serif;letter-spacing:.12em;opacity:.85">0%</div></div></div><div id="fps"></div><div id="gimme"><div class="gb"><b>GIMME</b><span id="gimmeS"></span></div></div>
 <script type="text/x-tour" id="gsrc">
 'use strict';
-const VERSION='v1.14.7';
+const VERSION='v1.14.8';
 const TAU=Math.PI*2,DEG=Math.PI/180;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
 const pad=n=>String(n).padStart(2,'0');
@@ -2180,7 +2182,8 @@ function drawPuttMeter(c){/* v1.13.1: the putt meter is the same big meter as th
   if(pace){const zl=clamp(Math.min(pace.ftLo,pace.ftHi)/max,0,1),zh=clamp(Math.max(pace.ftLo,pace.ftHi)/max,0,1);arc(zl,Math.max(zh,zl+.02),'rgba(63,224,176,.9)',20);tick(clamp(pace.ft/max,0,1),'#3fe0b0',22,6)}
   tick(clamp(d/max,0,1),'#fff',24,5);
   for(let v=.25;v<1.01;v+=.25)tick(v,'rgba(255,255,255,.5)',12,2);
-  const s=G.sw,ft=s&&s.putt?s.ft:0,f=clamp(ft/max,0,1);
+  const keepLast=G.lastSw&&G.lastSw.putt&&(G.phase==='flight'||G.phase==='rest'||G.phase==='holed'||G.phase==='replay');
+  const s=(G.sw&&G.sw.putt)?G.sw:(keepLast?G.lastSw:null),ft=s&&s.putt?s.ft:0,f=clamp(ft/max,0,1);
   if(s&&s.putt){const gr=g.createLinearGradient(0,H,0,0);gr.addColorStop(0,'#3fe0b0');gr.addColorStop(.75,'#ffd24a');gr.addColorStop(1,'#ff6a4a');g.lineCap='round';g.strokeStyle=gr;g.lineWidth=12;g.beginPath();g.arc(cx,cy,R,ang(f),ang(.001));g.stroke();
     g.fillStyle='#fff';g.beginPath();g.arc(cx+Math.cos(ang(f))*R,cy+Math.sin(ang(f))*R,13,0,TAU);g.fill();g.strokeStyle='#000';g.lineWidth=3;g.stroke()}
   g.fillStyle='#fff';g.font='900 46px Helvetica,Arial,sans-serif';g.textAlign='right';g.textBaseline='alphabetic';g.fillText(s&&s.putt?ft.toFixed(ft<10?1:0)+' ft':'0 ft',W*.99,H*.99);
@@ -2188,7 +2191,7 @@ function drawPuttMeter(c){/* v1.13.1: the putt meter is the same big meter as th
   g.fillStyle='#3fe0b0';g.fillText('PACE',8,H*.86);g.fillText('ZONE',8,H*.86+21);
   const ph=$('hintT');if(ph){const t=!s?'TAP TO START THE PUTT':'TAP TO STRIKE';if(ph.textContent!==t)ph.textContent=t}
   const hs=$('hintS');if(hs){const t=pace?'Pace '+pace.ft.toFixed(pace.ft<10?1:0)+' ft · cup '+Math.round(d)+' ft · drag sideways to aim':'drag sideways to aim';if(hs.textContent!==t)hs.textContent=t}}catch(e){window._meterErr=String(e&&e.message||e);try{console.warn('putt meter',e)}catch(_){}}}
-function drawMeter(){const c=$('meter');if(!c||c.classList.contains('hide'))return;try{if(G.phase==='putt'||(G.sw&&G.sw.putt)){drawPuttMeter(c);return}c.dataset.mode='swing';const g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
+function drawMeter(){const c=$('meter');if(!c||c.classList.contains('hide'))return;try{const keepPutt=G.lastSw&&G.lastSw.putt&&(G.phase==='flight'||G.phase==='rest'||G.phase==='holed'||G.phase==='replay');if(G.phase==='putt'||(G.sw&&G.sw.putt)||keepPutt){drawPuttMeter(c);return}c.dataset.mode='swing';const g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
   const lo=-.22,hi=1.15,cx=W*.98,cy=H*.5,R=H*.44,a0=Math.PI*.62,a1=Math.PI*1.38;
   const ang=v=>lerp(a1,a0,(clamp(v,lo,hi)-lo)/(hi-lo));// bottom = low values
   const arc=(v0,v1,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.arc(cx,cy,R,ang(v1),ang(v0));g.stroke()};
@@ -2286,7 +2289,7 @@ function diffI(){const v=store('ts.diff');return v===null||v===undefined||!DIFF[
 function swValue(s,t){const k=s.k||1;if(s.phase==='up')return Math.min(1.15,(t-s.t0)*k/SW_UP);return s.pow-(t-s.tPow)*k/SW_DOWN}
 function swingTap(){if(G.phase!=='address'&&G.phase!=='putt'&&G.phase!=='swing')return;const t=swNow();let s=G.sw;
   if(!s){G.sw={phase:'up',t0:t,pow:0,ft:0,putt:G.phase==='putt',k:(typeof crMeterK==='function'&&crMeterK())||DIFF[diffI()][1]};if(G.phase==='address')G.phase='swing';sfx('tick');return}
-  if(s.putt){G.sw=null;const ft=s.ft;if(ft>.4)executeShot({ft});return}
+  if(s.putt){G.lastSw={putt:1,ft:s.ft,pow:s.pow};G.sw=null;const ft=s.ft;if(ft>.4)executeShot({ft});return}
   if(s.phase==='up'){s.pow=swValue(s,t);s.tPow=t;s.phase='down';sfx('tick');return}
   if(s.phase==='down')swingRelease(swValue(s,t),t)}
 function swingTick(){const s=G.sw;if(!s)return;const t=swNow();
@@ -6028,7 +6031,7 @@ function gfxInit(tries){
   const o=gfxStore();GFX.fps=!!o.fps;GFX.q=GFX_NAMES.includes(o.q)?o.q:'auto';
   try{if(GFX.q==='auto')gfxAutoStart();else gfxApply(GFX.q,false);gfxRebuild();gfxFpsLabel(true)}
   catch(e){try{gfxSafeLow(e)}catch(_){}}}
-window.GFX=GFX;window.gfxSet=gfxSet;window.gfxApply=gfxApply;window.gfxCycle=gfxCycle;window.gfxFpsSet=gfxFpsSet;window.showOptions=showOptions;
+window.G=G;window.GFX=GFX;window.gfxSet=gfxSet;window.gfxApply=gfxApply;window.gfxCycle=gfxCycle;window.gfxFpsSet=gfxFpsSet;window.showOptions=showOptions;
 gfxInit(0);
 /* v1.14.2: map chip meter yards from raw meter power (before gear/build wrappers) using the player's actual distances */
 {const _chipOut=executeShot;executeShot=function(inp){
