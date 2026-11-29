@@ -363,11 +363,55 @@ html,body,button,input,select,textarea{font-family:Outfit,"Helvetica Neue",syste
 #crScr .mc-tile .v{font-weight:800;font-size:17px;color:var(--mc-ink)}
 #crScr .mc-event{background:#fff;border:1.5px solid rgba(28,30,27,.1);border-radius:14px;padding:12px 14px}
 #crScr tr[data-me]{color:var(--mc-green);font-weight:800}
-#scSetup [style*="background:#121a20"],#crScr [style*="background:#121a20"],
-#scSetup [style*="background:#0e161c"],#scSetup [style*="background:#101820"],
-#scSetup [style*="background:#111820"],#scSetup [style*="background:#0f171e"]{
-  background:#fff!important;color:var(--mc-ink)!important;border:1.5px solid rgba(28,30,27,.1);
+/* v1.14.9: v1.14.7 only flipped a few #121a20-style career cards to cream.
+   Other dark panels (rival chirp, event forecast, jacket locker, chat log,
+   challenge/race offers, injury, auction, recap, trophy tiles, etc.) kept a
+   dark background while body copy inherited --mc-ink, so only the colored
+   headings stayed visible. Flip those leftover cards onto the Modern Clean
+   cream/ink palette. Accent heading colors (orange names, blue forecast) stay. */
+#crFc, #crChirp, #crJk, #crInj, #crRace, #crCh, #crNeed, #chLog, #recSlide, #chIn,
+#scSetup [style*="background:#121a20"], #crScr [style*="background:#121a20"],
+#scRecords [style*="background:#121a20"],
+#scSetup [style*="background:#0e161c"], #scSetup [style*="background:#101820"],
+#scSetup [style*="background:#111820"], #scSetup [style*="background:#0f171e"],
+#scSetup [style*="background:#101c26"], #crScr [style*="background:#101c26"],
+#scSetup [style*="background:#1b1410"], #crScr [style*="background:#1b1410"],
+#scSetup [style*="background:#0f2416"], #crScr [style*="background:#0f2416"],
+#scSetup [style*="background:#2a1510"], #crScr [style*="background:#2a1510"],
+#scSetup [style*="background:#102040"],
+#scSetup [style*="background:#18121f"],
+#scSetup [style*="background:#0b1216"],
+#scSetup [style*="background:#1a3a32"],
+#scSetup [style*="background:#070a14"],
+#scSetup [style*="background:#0b0f1c"],
+#scSetup [style*="background:linear-gradient(180deg,#12232a"],
+#crScr [style*="background:linear-gradient(180deg,#12232a"],
+#scSetup [style*="background:linear-gradient(180deg,#2a2412"],
+#crScr [style*="background:linear-gradient(180deg,#2a2412"],
+#scRecords [style*="background:linear-gradient(180deg,#2a2412"],
+#scSetup [style*="background:linear-gradient(160deg,#1a2a3a"]{
+  background:#fff!important;
+  color:var(--mc-ink)!important;
+  border:1.5px solid rgba(28,30,27,.12)!important;
 }
+#chIn, #scSetup input[style*="background:#121a20"]{
+  background:#fff!important;
+  color:var(--mc-ink)!important;
+  border:1.5px solid rgba(28,30,27,.16)!important;
+}
+/* Progress troughs should stay a visible track on the light cards, not a dark bar that eats the labels. */
+#crNeed [style*="background:#22303a"]{
+  background:#d8dbd6!important;
+  border:0!important;
+  color:inherit!important;
+}
+/* Gold/mint status on cream needs more contrast than the in-game neon colors. */
+#crNeed [style*="color:#3fe0b0"]{color:var(--mc-green)!important}
+#crNeed [style*="color:#ffd24a"]{color:#8a6510!important}
+#crFc [style*="color:#8fc8ff"],#crRace [style*="color:#5fd6ff"],#scSetup [style*="color:#7eb6ff"]{color:#155a96!important}
+#crJk [style*="color:#7fe0a0"]{color:var(--mc-green)!important}
+#crCh [style*="color:#ffd24a"],#scSetup [style*="color:#ffd24a"]{color:#8a6510!important}
+#crScr a[style*="color:#3fe0b0"]{color:var(--mc-green)!important}
 
 
 </style>
@@ -403,7 +447,7 @@ html,body,button,input,select,textarea{font-family:Outfit,"Helvetica Neue",syste
 <div id="ldr" style="position:fixed;inset:0;z-index:9999;background:#0b1014;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#e8eef2;font:700 28px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.18em;transition:opacity .6s ease"><div>LOADING</div><div style="width:min(420px,70vw)"><div style="height:10px;background:#1a2430;border-radius:999px;overflow:hidden;border:1px solid #2a3a44"><div id="ldrBar" style="height:100%;width:0%;background:linear-gradient(90deg,#3fe0b0,#7cf0d0);border-radius:999px;box-sizing:border-box;transition:none"></div></div><div id="ldrPct" style="margin-top:8px;text-align:center;font:800 14px/1.2 system-ui,sans-serif;letter-spacing:.12em;opacity:.85">0%</div></div></div><div id="fps"></div><div id="gimme"><div class="gb"><b>GIMME</b><span id="gimmeS"></span></div></div>
 <script type="text/x-tour" id="gsrc">
 'use strict';
-const VERSION='v1.14.8';
+const VERSION='v1.14.9';
 const TAU=Math.PI*2,DEG=Math.PI/180;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
 const pad=n=>String(n).padStart(2,'0');
@@ -4028,7 +4072,7 @@ function showInbox(){const C=crLoad();if(!C){showCareer();return}const M=rvMsgs(
   show('scSetup',`<div class="pn"><div class="hdr"><button class="ib" id="ibB">‹</button><h2>Messages</h2></div>${M.length?M.map(m=>`<div style="background:#121a20;border-radius:12px;padding:10px;margin:8px 0;${m.r?'':'outline:1px solid #ff9a6a'}"><div style="font-size:12px;opacity:.7"><b style="color:#ff9a6a">${esc(m.f)}</b> · ${esc(m.d||'')}${m.r?'':' · NEW'}</div><div style="margin-top:4px">${esc(m.t)}</div></div>`).join(''):'<div class="gnote">No messages yet. Play an event and your rivals will have something to say.</div>'}
   <button class="btn alt c" id="ibCh" style="margin-top:8px">Challenge a rival</button></div>`);rvMsgs(C).forEach(m=>m.r=1);crSave(C);$('ibB').onclick=showCareer;$('ibCh').onclick=showRivals}
 {const _sc=showCareer;showCareer=function(){const r=_sc.apply(this,arguments);try{const C=crLoad();const p=$('crPlay');if(C&&p&&!$('crInbox')){const un=rvMsgs(C).filter(m=>!m.r).length;
-  const E=C.cur?C.cur.ev:crEvent(C);const seed=C.season*131+C.ev*7;const rv=CR_RIVALS[seed%CR_RIVALS.length];const q=document.createElement('div');q.style.cssText='background:#1b1410;border-left:3px solid #ff9a6a;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:13px';q.innerHTML=`<b style="color:#ff9a6a">${esc(rv)}:</b> “${esc(rvFmt(rvPick(RV_PRE,seed),C,E&&E.cid))}”`;p.before(q);
+  const E=C.cur?C.cur.ev:crEvent(C);const seed=C.season*131+C.ev*7;const rv=CR_RIVALS[seed%CR_RIVALS.length];const q=document.createElement('div');q.id='crChirp';q.style.cssText='background:#1b1410;border-left:3px solid #ff9a6a;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:13px';q.innerHTML=`<b style="color:#ff9a6a">${esc(rv)}:</b> “${esc(rvFmt(rvPick(RV_PRE,seed),C,E&&E.cid))}”`;p.before(q);
   const mk=(id,h,fn)=>{const b=document.createElement('button');b.className='btn alt';b.id=id;b.style.marginTop='8px';b.innerHTML=h;b.onclick=fn;return b};
   const sv=store('ts.round');if(sv&&sv.r&&sv.r.rvm)p.innerHTML='Resume rival match';
   p.after(mk('crRiv','Challenge a rival<small>18-hole head-to-head · '+crMoney(rvStake(C))+' stake</small>',showRivals));p.after(mk('crInbox',`Messages${un?` <b style="color:#ff9a6a">(${un} new)</b>`:''}<small>Notes from your rivals</small>`,showInbox))}}catch(e){console.warn(e)}return r}}
