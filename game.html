@@ -483,7 +483,7 @@ html,body,button,input,select,textarea{font-family:Outfit,"Helvetica Neue",syste
 <div id="ldr" style="position:fixed;inset:0;z-index:9999;background:#0b1014;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#e8eef2;font:700 28px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.18em;transition:opacity .6s ease"><div>LOADING</div><div style="width:min(420px,70vw)"><div style="height:10px;background:#1a2430;border-radius:999px;overflow:hidden;border:1px solid #2a3a44"><div id="ldrBar" style="height:100%;width:0%;background:linear-gradient(90deg,#3fe0b0,#7cf0d0);border-radius:999px;box-sizing:border-box;transition:none"></div></div><div id="ldrPct" style="margin-top:8px;text-align:center;font:800 14px/1.2 system-ui,sans-serif;letter-spacing:.12em;opacity:.85">0%</div></div></div><div id="fps"></div><div id="gimme"><div class="gb"><b>GIMME</b><span id="gimmeS"></span></div></div>
 <script type="text/x-tour" id="gsrc">
 'use strict';
-const VERSION='v1.15.1';
+const VERSION='v1.15.2';
 const TAU=Math.PI*2,DEG=Math.PI/180;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
 const pad=n=>String(n).padStart(2,'0');
@@ -2195,7 +2195,7 @@ function frame(now){requestAnimationFrame(frame);if(G.cartOn)return;try{const _t
   if(G.phase==='replay')replayTick(dt);
   splashTick(dt);if(typeof sandTick==='function')sandTick(dt);
   updCam(dt);
-  {const hv=(G.phase==='address'||G.phase==='swing')&&swingHintOn()?1:0;const he=$('hint');if(he&&he.style.opacity!=hv)he.style.opacity=hv;const fl=G.phase==='flight'||G.phase==='rest'||G.phase==='holed'||G.phase==='replay';const hu=$('hud');if(hu.classList.contains('fly')!==fl)hu.classList.toggle('fly',fl)}
+  {const hv=G.phase==='putt'||((G.phase==='address'||G.phase==='swing')&&swingHintOn())?1:0;const he=$('hint');if(he&&he.style.opacity!=hv)he.style.opacity=hv;const fl=G.phase==='flight'||G.phase==='rest'||G.phase==='holed'||G.phase==='replay';const hu=$('hud');if(hu.classList.contains('fly')!==fl)hu.classList.toggle('fly',fl)}
   // compose scene
   const S={teeMarks:G.mode==='round'?G.teeMarks:null,time:G.time,cup:G.cupOn===false?null:G.H.cup,flags:(typeof pinHidden==='function'&&pinHidden())?[]:G.flags,ball:{x:0,y:0},ballShadow:0,ballOn:G.ballOn!==false,putt:0,extraBalls:G.extraBalls};
   let bp;if((G.phase==='flight'||G.phase==='rest'||G.phase==='holed'||G.phase==='replay')&&G.anim){bp=ballAt(G.anim,G.anim.t)}else{const b=G.ball;bp=[b.x,b.y,G.H.hAt(b.x,b.y)]}
@@ -2211,6 +2211,7 @@ function frame(now){requestAnimationFrame(frame);if(G.cartOn)return;try{const _t
   resize();glDraw(G.R,G.cam,S);
   G.VP=G.R.lastVP;
   if(G.labels)drawLabels();
+  try{if(G.phase==='putt')puttHintUpdate()}catch(e){}
   drawMeter();drawMini(bp);
   // fps / auto resolution
   PERF.js.push(performance.now()-_t0);if(PERF.js.length>600)PERF.js.shift();
@@ -2239,10 +2240,10 @@ function updHUD(){const H=G.H;if(!H)return;const b=G.ball;const isR=G.mode==='ro
   $('sDist').innerHTML=onG?Math.round(d*3)+'<small> ft</small>':Math.round(d)+'<small> yds</small>'+'<div class="pl">plays '+pl+(Math.abs(ev*3)>=3?' · '+Math.abs(ev*3).toFixed(0)+' ft '+(ev>0?'up':'down'):' · level')+'</div>';
   $('sLie').innerHTML=(b.surf===S_TEE?'Tee':SURF[b.surf])+' <small>'+Math.round(LIE[b.surf]*100)+'%</small>'+(onG||b.surf===S_TEE?'':'<div class="pl">'+lieText()+'</div>');
   const w=G.wind||{mph:0,x:0,y:0};$('sWind').textContent=w.mph;const rel=Math.atan2(w.y,w.x)-G.aim;$('wArr').style.transform=`rotate(${(-rel*180/Math.PI+90).toFixed(0)}deg)`;
-  const pu=G.phase==='putt';$('putt').style.display=pu?'block':'none';
-  for(const id of['meter','strike','shape','hint'])$(id).classList.toggle('hide',(pu&&(id==='strike'||id==='shape'))||G.phase==='intro');
+  const pu=G.phase==='putt';if($('putt'))$('putt').style.display='none';
+  for(const id of['meter','strike','shape','hint'])$(id).classList.toggle('hide',(pu&&(id==='meter'||id==='strike'||id==='shape'))||G.phase==='intro');
   $('rec').innerHTML=G.rec?'Recommended: <b>'+recText()+'</b>':'';$('rec').classList.toggle('hide',pu||G.phase==='intro');
-  if(pu){$('pInfo').textContent='CUP '+Math.round(d*3)+' FT · TAP TO START · TAP TO STRIKE';G.puttMax=puttMaxFor(G.ball,G.H);$('pCup').style.left=clamp(d*3/G.puttMax*100,0,100)+'%';try{if(typeof puttMeterApply==='function')puttMeterApply();else if($('pZone'))$('pZone').style.left=$('pCup').style.left}catch(e){}}try{drawMeter()}catch(e){}
+  if(pu){G.puttMax=puttMaxFor(G.ball,G.H);try{puttHintUpdate()}catch(e){}}try{drawMeter()}catch(e){}
   fillLM()}
 function recText(){const r=G.rec,b=G.ball;if(!r||r.ci===PUTTER)return r?r.txt:'';const c=clubCarry(r.ci,r.pwPhys||r.pw,b.surf===S_GREEN?S_FW:b.surf,G.wind||{x:0,y:0},G.aim);
   const extra=/lay up/.test(r.txt)?' · lay up':(G.recForced&&r.ci<13?' · must carry':G.recFront&&r.ci<13?' · '+G.recFront+' to front':'');return CN[r.ci]+(r.pw<.99?' '+Math.round(r.pw*100)+'%':'')+' · '+Math.round(c.carry)+' carry / '+Math.round(c.total)+' total'+extra}
@@ -2271,7 +2272,8 @@ function drawPuttMeter(c){/* v1.13.1: the putt meter is the same big meter as th
   g.fillStyle='#3fe0b0';g.fillText('PACE',8,H*.86);g.fillText('ZONE',8,H*.86+21);
   const ph=$('hintT');if(ph){const t=!s?'TAP TO START THE PUTT':'TAP TO STRIKE';if(ph.textContent!==t)ph.textContent=t}
   const hs=$('hintS');if(hs){const t=pace?'Pace '+pace.ft.toFixed(pace.ft<10?1:0)+' ft · cup '+Math.round(d)+' ft · drag sideways to aim':'drag sideways to aim';if(hs.textContent!==t)hs.textContent=t}}catch(e){window._meterErr=String(e&&e.message||e);try{console.warn('putt meter',e)}catch(_){}}}
-function drawMeter(){const c=$('meter');if(!c||c.classList.contains('hide'))return;try{const keepPutt=G.lastSw&&G.lastSw.putt&&(G.phase==='flight'||G.phase==='rest'||G.phase==='holed'||G.phase==='replay');if(G.phase==='putt'||(G.sw&&G.sw.putt)||keepPutt){drawPuttMeter(c);return}c.dataset.mode='swing';const g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
+function puttHintUpdate(){if(G.phase!=='putt')return;const s=(G.sw&&G.sw.putt)?G.sw:null;const b=G.ball,H0=G.H;const d=b&&H0&&H0.cup?Math.hypot(H0.cup.x-b.x,H0.cup.y-b.y)*3:0;const ph=$('hintT');if(ph){const t=!s?'TAP TO START THE PUTT':'TAP TO STRIKE';if(ph.textContent!==t)ph.textContent=t}const hs=$('hintS');if(hs){const t=s?((s.ft||0).toFixed((s.ft||0)<10?1:0)+' ft · cup '+Math.round(d)+' ft · aim line shows pace'):('aim line shows pace · drag sideways to aim');if(hs.textContent!==t)hs.textContent=t}}
+function drawMeter(){const c=$('meter');if(!c||c.classList.contains('hide'))return;try{const keepPutt=G.lastSw&&G.lastSw.putt&&(G.phase==='flight'||G.phase==='rest'||G.phase==='holed'||G.phase==='replay');if(G.phase==='putt'||(G.sw&&G.sw.putt)||keepPutt){try{if(G.phase==='putt')puttHintUpdate()}catch(e){}return}c.dataset.mode='swing';const g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
   const lo=-.22,hi=1.15,cx=W*.98,cy=H*.5,R=H*.44,a0=Math.PI*.62,a1=Math.PI*1.38;
   const ang=v=>lerp(a1,a0,(clamp(v,lo,hi)-lo)/(hi-lo));// bottom = low values
   const arc=(v0,v1,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.arc(cx,cy,R,ang(v1),ang(v0));g.stroke()};
@@ -2448,7 +2450,7 @@ function showHow(){show('scSetup',`<div class="pn"><div class="hdr"><h2>How to p
  <p><b>Swing (3 taps):</b> 1) tap, click or press <b>Space</b> to start the backswing and the meter rises. 2) Tap again to set <b>power</b>; the green mark is the recommended power for the shot, and above 100% is overswing. 3) The meter swings back down. Tap when it crosses the white <b>sweet-spot line</b> for a pure strike. Tapping early pulls the ball left with draw spin (toe strike); tapping late pushes it right with fade spin (heel strike). Tempo is shown as backswing : downswing; about 1.75 : 1 is ideal.</p>
  <p><b>Keyboard:</b> <b>Space</b> for the three taps. <b>Left/Right</b> (or A/D) aim, <b>Up/Down</b> (or W/S) club, <b>1-3</b> straight/draw/fade, <b>4/5</b> high/low, <b>V</b> camera, <b>C</b> scorecard.</p>
  <p><b>Aim:</b> drag sideways anywhere on the course view before you swing. The ring shows where the ball should land.</p>
- <p><b>Putting:</b> the grid shows the green: dots drift downhill, and the faster and redder they are, the steeper the slope. Tap to start the putt meter, which counts up in feet, then tap again to stroke it. The white tick marks the cup distance. Allow for the break.</p>
+ <p><b>Putting:</b> the grid shows the green: dots drift downhill, and the faster and redder they are, the steeper the slope. Tap, click, or press Space to start the putt; the aim line grows with pace in feet. Tap again to stroke it. Allow for the break.</p>
  <p><b>Lie:</b> rough, sand and native areas cut distance (shown as lie %). Water costs one stroke plus a drop, and out of bounds is stroke and distance. You pick up at par + 5.</p>
  <button class="btn c" id="hb">Got it</button></div>`);$('hx').onclick=$('hb').onclick=showMenu}
 function courseCard(c,R){const cr=R.courses[c.id];const rs=cr?cr.rounds:[];const b18=rs.filter(x=>x.n===18).reduce((m,x)=>m===null||x.tot-x.par<m.tot-m.par?x:m,null);
