@@ -483,7 +483,7 @@ html,body,button,input,select,textarea{font-family:Outfit,"Helvetica Neue",syste
 <div id="ldr" style="position:fixed;inset:0;z-index:9999;background:#0b1014;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#e8eef2;font:700 28px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.18em;transition:opacity .6s ease"><div>LOADING</div><div style="width:min(420px,70vw)"><div style="height:10px;background:#1a2430;border-radius:999px;overflow:hidden;border:1px solid #2a3a44"><div id="ldrBar" style="height:100%;width:0%;background:linear-gradient(90deg,#3fe0b0,#7cf0d0);border-radius:999px;box-sizing:border-box;transition:none"></div></div><div id="ldrPct" style="margin-top:8px;text-align:center;font:800 14px/1.2 system-ui,sans-serif;letter-spacing:.12em;opacity:.85">0%</div></div></div><div id="fps"></div><div id="gimme"><div class="gb"><b>GIMME</b><span id="gimmeS"></span></div></div>
 <script type="text/x-tour" id="gsrc">
 'use strict';
-const VERSION='v1.15.0';
+const VERSION='v1.15.1';
 const TAU=Math.PI*2,DEG=Math.PI/180;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
 const pad=n=>String(n).padStart(2,'0');
@@ -4012,12 +4012,155 @@ function crStash(){const C=crLoad();if(!C)return;const sv=store('ts.round');stor
 function crUse(i){crStash();const s=crSlot(i);const sv=store('ts.round');if(sv&&sv.r&&sv.r.car)store('ts.round',null);store('ts.car.act',i);store('ts.career',s?s.C:null);if(s&&s.rnd)store('ts.round',s.rnd)}
 function crDelSlot(i){store(crSlotKey(i),null);if(i===crAct()){store('ts.career',null);const sv=store('ts.round');if(sv&&sv.r&&sv.r.car)store('ts.round',null)}}
 function crBuild(){const C=crLoad();return C&&CR_BUILDS[C.bld]?C.bld:'bal'}
+/* v1.15.1: export / import career saves between the zip (file://) and the online site */
+const TS_ONLINE_BASE='https://grok-games-hub.web.app/games/tour-sim/';
+function crIsSaveKey(k){return typeof k==='string'&&(k.startsWith('ts.')||k.startsWith('ds.'))}
+function crCollectSaves(){
+  const keys={};
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i); if(!crIsSaveKey(k))continue;
+      const raw=localStorage.getItem(k);
+      try{keys[k]=JSON.parse(raw)}catch(e){keys[k]=raw}
+    }
+  }catch(e){}
+  return {v:1,app:'tour-sim-career',ver:(typeof VERSION==='string'?VERSION:''),at:Date.now(),keys};
+}
+function crHasCareerData(){try{return !!(crLoad()||[0,1,2].some(i=>crSlot(i)))}catch(e){return false}}
+function crApplySaves(data,force){
+  if(!data||data.v!==1||data.app!=='tour-sim-career'||!data.keys||typeof data.keys!=='object')throw new Error('Not a Tour Sim save file');
+  const incoming=Object.keys(data.keys).some(k=>k==='ts.career'||/^ts\.career\.s[0-2]$/.test(k));
+  if(incoming&&crHasCareerData()&&!force){
+    if(!confirm('This will replace the career saves on this copy with the imported ones. Continue?'))return false;
+  }
+  for(const k of Object.keys(data.keys)){
+    if(!crIsSaveKey(k))continue;
+    try{localStorage.setItem(k,JSON.stringify(data.keys[k]))}catch(e){try{store(k,data.keys[k])}catch(e2){}}
+  }
+  return true;
+}
+function crB64urlEncode(str){
+  const bytes=new TextEncoder().encode(str);
+  let bin=''; for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function crB64urlDecode(s){
+  s=String(s||'').replace(/-/g,'+').replace(/_/g,'/');
+  while(s.length%4)s+='=';
+  const bin=atob(s);
+  const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function crDownloadSaves(){
+  try{if(typeof crStash==='function')crStash()}catch(e){}
+  const json=JSON.stringify(crCollectSaves(),null,2);
+  const blob=new Blob([json],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='tour-sim-career-saves.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>{try{URL.revokeObjectURL(a.href)}catch(e){}},2000);
+  try{toast&&toast('Saves exported','tour-sim-career-saves.json',2200)}catch(e){}
+}
+function crCopySaveCode(){
+  try{if(typeof crStash==='function')crStash()}catch(e){}
+  const json=JSON.stringify(crCollectSaves());
+  const done=()=>{try{toast&&toast('Save code copied','Paste it into Import saves on the other copy',2800)}catch(e){}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(json).then(done).catch(()=>crShowCodeBox(json));
+  else crShowCodeBox(json);
+}
+function crShowCodeBox(json){
+  show('scSetup',`<div class="pn"><div class="hdr"><button class="ib" id="slB">‹</button><h2>Save code</h2></div>
+    <div class="gnote">Copy this code, then open Import saves on the other copy (the website or another zip) and paste it.</div>
+    <textarea id="crCode" style="width:100%;min-height:140px;margin:10px 0;border-radius:10px;padding:10px;background:#121a20;color:#fff;border:1px solid rgba(255,255,255,.15);font:12px ui-monospace,monospace">${esc(json)}</textarea>
+    <button class="btn" id="crCopy">Copy code</button></div>`);
+  $('slB').onclick=showCareerSaves;
+  $('crCode').onclick=function(){this.select()};
+  $('crCopy').onclick=()=>{
+    const v=$('crCode').value;
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(()=>{try{toast&&toast('Copied','',1600)}catch(e){}});
+    else{$('crCode').select();try{document.execCommand('copy')}catch(e){}}
+  };
+}
+function crShowExport(){
+  show('scSetup',`<div class="pn"><div class="hdr"><button class="ib" id="slB">‹</button><h2>Export saves</h2></div>
+    <div class="gnote">Move your careers to the online site or another downloaded copy. Your saves stay here too.</div>
+    <button class="btn" id="crDl">Download save file<small>tour-sim-career-saves.json</small></button>
+    <button class="btn alt" id="crCp">Copy save code<small>Paste it into Import saves on the other copy</small></button></div>`);
+  $('slB').onclick=showCareerSaves;
+  $('crDl').onclick=crDownloadSaves;
+  $('crCp').onclick=crCopySaveCode;
+}
+function crImportText(raw){
+  const data=JSON.parse(String(raw||'').trim());
+  if(!crApplySaves(data,false))return false;
+  try{toast&&toast('Saves imported','Your careers are ready on this copy',2400)}catch(e){}
+  showCareerSaves();
+  return true;
+}
+function crShowImport(){
+  show('scSetup',`<div class="pn"><div class="hdr"><button class="ib" id="slB">‹</button><h2>Import saves</h2></div>
+    <div class="gnote">Load a file or paste a code you exported from the other copy (the zip or the website).</div>
+    <button class="btn" id="crFile">Choose save file</button>
+    <input id="crFileIn" type="file" accept="application/json,.json,text/plain" style="display:none">
+    <textarea id="crPaste" placeholder="Or paste a save code here" style="width:100%;min-height:110px;margin:12px 0;border-radius:10px;padding:10px;background:#121a20;color:#fff;border:1px solid rgba(255,255,255,.15);font:12px ui-monospace,monospace"></textarea>
+    <button class="btn alt" id="crGoImp">Import pasted code</button></div>`);
+  $('slB').onclick=showCareerSaves;
+  const inp=$('crFileIn');
+  $('crFile').onclick=()=>inp.click();
+  inp.onchange=()=>{
+    const f=inp.files&&inp.files[0]; if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{try{crImportText(r.result)}catch(e){alert('That file is not a Tour Sim save.')}};
+    r.readAsText(f);
+  };
+  $('crGoImp').onclick=()=>{
+    try{crImportText($('crPaste').value)}catch(e){alert('That code is not a Tour Sim save.')}
+  };
+}
+function crOpenOnline(mp){
+  try{if(typeof crStash==='function')crStash()}catch(e){}
+  const payload=crCollectSaves();
+  const has=Object.keys(payload.keys).some(k=>k==='ts.career'||/^ts\.career\.s[0-2]$/.test(k));
+  let hash=mp?'mp=1':'';
+  if(has){
+    const enc=crB64urlEncode(JSON.stringify(payload));
+    if(enc.length<700000) hash+=(hash?'&':'')+'tssaves='+enc;
+    else try{toast&&toast('Saves too large to send in the link','Use Export saves, then Import on the website',4000)}catch(e){}
+  }
+  const url=TS_ONLINE_BASE+'?build=1.19.26'+(hash?'#'+hash:'');
+  location.href=url;
+}
+function crIngestHash(openMP){
+  try{
+    const raw=location.hash.replace(/^#/,'');
+    if(!raw)return;
+    if(!/(?:^|[&#])(?:tssaves|mp)=/.test(raw))return;
+    const p=new URLSearchParams(raw);
+    const pack=p.get('tssaves');
+    const wantMP=p.get('mp')==='1';
+    try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+    if(pack){
+      try{
+        const data=JSON.parse(crB64urlDecode(pack));
+        const applied=crApplySaves(data,false);
+        if(applied)try{toast&&toast('Career saves imported','Transferred from your downloaded copy',2800)}catch(e){}
+      }catch(e){try{toast&&toast('Could not import saves from the link','Use Export / Import instead',2800)}catch(e2){}}
+    }
+    if(wantMP&&typeof openMP==='function')setTimeout(()=>{try{openMP()}catch(e){}},60);
+  }catch(e){try{console.warn('crIngestHash',e)}catch(e2){}}
+}
+
 function showCareerSaves(){crStash();const row=i=>{const s=crSlot(i),C=s&&s.C;return `<div style="background:#121a20;border-radius:12px;padding:10px;margin:8px 0;display:flex;gap:10px;align-items:center${i===crAct()&&C?';outline:2px solid #3fe0b0':''}"><div style="flex:1"><div style="font-weight:800">Slot ${i+1}${C?' · '+esc(C.name):''}</div><div style="opacity:.75;font-size:13px">${C?`${CR_BUILDS[C.bld]?CR_BUILDS[C.bld].n:'All-rounder'} · ${CR_TIERS[C.tier].n} · season ${C.season} · ${crMoney(C.earn)} · ${C.wins} wins`:'Empty'}</div></div>
    <button class="btn" style="width:auto;margin:0;padding:8px 14px" data-p="${i}">${C?'Play':'New'}</button>${C?`<button class="btn alt" style="width:auto;margin:0;padding:8px 12px" data-d="${i}">Delete</button>`:''}</div>`};
   const full=[0,1,2].every(i=>crSlot(i));
-  const s=show('scSetup',`<div class="pn"><div class="hdr"><button class="ib" id="slB">‹</button><h2>Career saves</h2></div><div class="gnote">Up to 3 careers. ${full?'All slots are full: delete one to start a new career.':'Pick a career or start a new one in an empty slot.'}</div>${[0,1,2].map(row).join('')}</div>`);
+  const s=show('scSetup',`<div class="pn"><div class="hdr"><button class="ib" id="slB">‹</button><h2>Career saves</h2></div><div class="gnote">Up to 3 careers. ${full?'All slots are full: delete one to start a new career.':'Pick a career or start a new one in an empty slot.'} Use Export / Import to move saves between this downloaded copy and the online site.</div>${[0,1,2].map(row).join('')}
+   <button class="btn alt" id="crExp">Export saves<small>Download a file or copy a code</small></button>
+   <button class="btn alt" id="crImp">Import saves<small>Load a file or paste a code</small></button></div>`);
   $('slB').onclick=showMenu;s.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;crUse(i);showCareer()});
-  s.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.d,C=crSlot(i).C;if(confirm(`Delete career slot ${i+1} (${C.name})? This cannot be undone. Trophies stay on the shelf.`)){crDelSlot(i);showCareerSaves()}})}
+  s.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.d,C=crSlot(i).C;if(confirm(`Delete career slot ${i+1} (${C.name})? This cannot be undone. Trophies stay on the shelf.`)){crDelSlot(i);showCareerSaves()}});
+  $('crExp').onclick=crShowExport;$('crImp').onclick=crShowImport}
 /* build picker inside New career (re-injected after every redraw of that screen); crNew stamps the chosen build */
 let CR_NEWBLD='bal';
 {const _cn=crNew;crNew=function(){const C=_cn.apply(this,arguments);C.bld=CR_NEWBLD;return C}}
@@ -4028,8 +4171,8 @@ function crBldInject(){const go=$('crGo');if(!go||$('crBld'))return;const box=do
 /* build effects in career rounds (not putts) */
 {const _ex=executeShot;executeShot=function(inp){try{if(G.round&&G.round.car&&G.club!==PUTTER&&inp){const b=crBuild();inp=Object.assign({},inp);
   if(b==='pow'){inp.power*=1.05;if(inp.face)inp.face*=1.2;if(inp.path)inp.path*=1.2}else if(b==='acc'){inp.power*=.97;if(inp.face)inp.face*=.75;if(inp.path)inp.path*=.75}else if(b==='con'){if(inp.err)inp.err*=.7}}}catch(e){}return _ex.call(this,inp)}}
-/* menu + career screen entry points go through the slot picker */
-{const _sm=showMenu;showMenu=function(){const r=_sm.apply(this,arguments);try{const b=$('mCareer');if(b){b.onclick=()=>{if(crLoad()||![0,1,2].some(i=>crSlot(i)))showCareer();else showCareerSaves()};const n=[0,1,2].filter(i=>crSlot(i)).length;if(n>1)b.querySelector('small')&&(b.querySelector('small').textContent+=` · ${n} saves`)}}catch(e){}return r}}
+/* v1.15.1: Career always opens on the save-slot list, not the career hub or new-career intro */
+{const _sm=showMenu;showMenu=function(){const r=_sm.apply(this,arguments);try{const b=$('mCareer');if(b){b.onclick=showCareerSaves;const n=[0,1,2].filter(i=>crSlot(i)).length;if(n>1)b.querySelector('small')&&(b.querySelector('small').textContent+=` · ${n} saves`)}}catch(e){}return r}}
 {const _sc=showCareer;showCareer=function(){const r=_sc.apply(this,arguments);try{const C=crLoad();const B=$('crB');if(C&&B&&$('crScr')){B.onclick=showCareerSaves;const d=$('crDel');if(d){d.textContent='Delete this career (slot '+(crAct()+1)+')';d.onclick=()=>{if(confirm('Delete this career? This cannot be undone. Trophies stay on the shelf.')){crDelSlot(crAct());showCareerSaves()}}}
   const h=document.querySelector('#crScr .gnote');if(h)h.innerHTML+=` · build <b>${CR_BUILDS[crBuild()].n}</b>`}}catch(e){}return r}}
 
@@ -6449,6 +6592,16 @@ gfxInit(0);
   }
 
   function olShowHome(){
+    if(location.protocol==='file:'){
+      show('scSetup',`<div class="pn"><div class="hdr"><button class="ib" id="olB">‹</button><h2>Multiplayer</h2></div>
+        <p class="gnote">Online multiplayer runs on the Grok Games website. Career saves stay in this downloaded copy unless you bring them with you.</p>
+        <button class="btn" id="olWeb">Open online multiplayer<small>Opens the website and can bring your career saves with you</small></button>
+        <button class="btn alt" id="olExp">Export saves first<small>Download a file or copy a code</small></button></div>`);
+      $('olB').onclick=showMenu;
+      $('olWeb').onclick=()=>crOpenOnline(true);
+      $('olExp').onclick=crShowExport;
+      return;
+    }
     olNeedOnline(function(){
       const saved=olSaved();
       show('scSetup',`<div class="pn"><div class="hdr"><button class="ib" id="olB">‹</button><h2>Multiplayer</h2></div>
@@ -6706,6 +6859,7 @@ gfxInit(0);
     state:()=>ol, uid:olUid, name:olName, parseCode:olParseCode, online:olOnline,
     beginRound:olBeginRound, resume:olResumePlay, clear:olClear, db:olDb
   };
+  try{crIngestHash(olShowHome)}catch(e){}
 })();
 
 </script>
