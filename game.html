@@ -447,7 +447,7 @@ html,body,button,input,select,textarea{font-family:Outfit,"Helvetica Neue",syste
 <div id="ldr" style="position:fixed;inset:0;z-index:9999;background:#0b1014;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#e8eef2;font:700 28px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.18em;transition:opacity .6s ease"><div>LOADING</div><div style="width:min(420px,70vw)"><div style="height:10px;background:#1a2430;border-radius:999px;overflow:hidden;border:1px solid #2a3a44"><div id="ldrBar" style="height:100%;width:0%;background:linear-gradient(90deg,#3fe0b0,#7cf0d0);border-radius:999px;box-sizing:border-box;transition:none"></div></div><div id="ldrPct" style="margin-top:8px;text-align:center;font:800 14px/1.2 system-ui,sans-serif;letter-spacing:.12em;opacity:.85">0%</div></div></div><div id="fps"></div><div id="gimme"><div class="gb"><b>GIMME</b><span id="gimmeS"></span></div></div>
 <script type="text/x-tour" id="gsrc">
 'use strict';
-const VERSION='v1.14.9';
+const VERSION='v1.14.10';
 const TAU=Math.PI*2,DEG=Math.PI/180;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
 const pad=n=>String(n).padStart(2,'0');
@@ -2133,8 +2133,8 @@ function updCam0(dt){
   if(G.phase==='address'||G.phase==='putt'||G.phase==='swing'){const t=camAddress();if(!G.cam)G.cam=t;if(G.camBl&&camBlendApply(dt,t))return;camLerp(G.cam,t,1-Math.exp(-dt*6.2));return}
   if(G.phase==='holed'||G.phase==='rest'){if(G.cam){const t=G.cam;t.at=t.at.slice()}}}
 function startIntro(){const H=G.H;G.phase='intro';const c=H.course;const isR=G.mode==='round';const n=H.hi+1;
-  const later=isR&&G.round&&n>(G.round.start||0)+1;/* v1.14.7: first hole keeps the flyover; later holes get a short, quiet card */
-  G.intro={t:0,T:later?clamp(1.15+H.yards/420,1.2,2.0):clamp(3+H.yards/160,3.6,6.5)};
+  const later=isR&&G.round&&n>(G.round.start||0)+1;/* v1.14.10: hole intro zoom ~2x slower than v1.14.7 (later holes were 1.2–2.0s; first hole 3.6–6.5s, now capped at 10s). Skip (tap / space / enter) is unchanged. */
+  G.intro={t:0,T:later?clamp(2.3+H.yards/210,2.4,4.0):clamp(6+H.yards/80,7.2,10)};
   const head='<div class="n">'+(isR?('HOLE '+n): (G.modeTitle||''))+(isR&&H.name?(' · '+esc(H.name)):'')+'</div>';
   const mid='<h2>'+(isR?('Par '+H.par+' · '+H.yards+' yds'):esc(c.name))+'</h2>';
   const full=head+mid+'<p>'+esc(isR?c.name:(H.name||''))+(H.sig?(' — '+esc(H.sig)):'')+'</p>'+(G.wind?('<p>Wind '+G.wind.mph+' mph</p>'):'')+'<div class="sk">TAP TO SKIP</div>';
@@ -2326,18 +2326,24 @@ function inputInit(){
    tap 2: set power (meter returns at 1.75x the rise speed = ideal 1.75:1 tempo)
    tap 3: at the sweet-spot line for accuracy (early = pull/draw, late = push/fade) */
 const SW_UP=2600/1.15,SW_DOWN=SW_UP/1.75,SW_TEMPO=1.75;
+/* v1.14.10: putting meter fill speed by career/player level (C.lvl in career, or the selected difficulty). 1 = the current 1700ms fill. Levels Reggie–Medium stay at 1. Caps at 1.55× (≈1097ms), well under the full-swing meter (career Mythic is 3.8×, ≈684ms to 115%). */
+const PUTT_MS=1700;
+const CR_PUTT_METER=[1,1,1,1.12,1.22,1.32,1.40,1.46,1.50,1.53,1.55];
+function crPuttLvl(){try{const r=G.round;if(((r&&r.car)||G.crCh)&&typeof crLoad==='function'){const C=crLoad();if(C&&C.lvl!=null&&CR_PUTT_METER[C.lvl]!=null)return C.lvl}}catch(e){}return (typeof diffI==='function')?diffI():2}
+function crPuttMeterK(){return CR_PUTT_METER[crPuttLvl()]||1}
+function puttFillMs(k){return PUTT_MS/((k==null||k<=0)?crPuttMeterK():k)}
 function swNow(){return performance.now()}
 /* v1.30: difficulty = swing meter speed only */
 const DIFF=[['Reggie',.6],['Easy',.8],['Medium',1],['Hard',1.2],['PGA',1.45],['Woods',1.75],['Legend',2.05],['Icon',2.4],['Immortal',2.8],['GOAT',3.25],['Mythic',3.75]];
 function diffI(){const v=store('ts.diff');return v===null||v===undefined||!DIFF[+v]?2:+v}
 function swValue(s,t){const k=s.k||1;if(s.phase==='up')return Math.min(1.15,(t-s.t0)*k/SW_UP);return s.pow-(t-s.tPow)*k/SW_DOWN}
 function swingTap(){if(G.phase!=='address'&&G.phase!=='putt'&&G.phase!=='swing')return;const t=swNow();let s=G.sw;
-  if(!s){G.sw={phase:'up',t0:t,pow:0,ft:0,putt:G.phase==='putt',k:(typeof crMeterK==='function'&&crMeterK())||DIFF[diffI()][1]};if(G.phase==='address')G.phase='swing';sfx('tick');return}
+  if(!s){G.sw={phase:'up',t0:t,pow:0,ft:0,putt:G.phase==='putt',k:(typeof crMeterK==='function'&&crMeterK())||DIFF[diffI()][1],pk:(typeof crPuttMeterK==='function'&&crPuttMeterK())||1};if(G.phase==='address')G.phase='swing';sfx('tick');return}
   if(s.putt){G.lastSw={putt:1,ft:s.ft,pow:s.pow};G.sw=null;const ft=s.ft;if(ft>.4)executeShot({ft});return}
   if(s.phase==='up'){s.pow=swValue(s,t);s.tPow=t;s.phase='down';sfx('tick');return}
   if(s.phase==='down')swingRelease(swValue(s,t),t)}
 function swingTick(){const s=G.sw;if(!s)return;const t=swNow();
-  if(s.putt){const f=Math.min(1,(t-s.t0)/1700);s.ft=f*G.puttMax;s.pow=f;if(f>=1){/* stays at max until tapped */}updPutt();return}
+  if(s.putt){const pk=s.pk||1;const f=Math.min(1,(t-s.t0)/puttFillMs(pk));s.ft=f*G.puttMax;s.pow=f;if(f>=1){/* stays at max until tapped */}updPutt();return}
   const v=swValue(s,t);if(s.phase==='up'){s.pow=v;if(v>=1.15){s.pow=1.15;s.tPow=t;s.phase='down'}}else{s.cur=v;if(v<-.22)swingRelease(-.22,t)}}
 function swingRelease(err,t){const s=G.sw;G.sw=null;const tb=s.tPow-s.t0,td=t-s.tPow;const ratio=tb/Math.max(20,td);
   G.lastSw={pow:s.pow,err};const R=RNG(t+'');const e=Math.abs(err);
@@ -3970,25 +3976,25 @@ function crStash(){const C=crLoad();if(!C)return;const sv=store('ts.round');stor
 function crUse(i){crStash();const s=crSlot(i);const sv=store('ts.round');if(sv&&sv.r&&sv.r.car)store('ts.round',null);store('ts.car.act',i);store('ts.career',s?s.C:null);if(s&&s.rnd)store('ts.round',s.rnd)}
 function crDelSlot(i){store(crSlotKey(i),null);if(i===crAct()){store('ts.career',null);const sv=store('ts.round');if(sv&&sv.r&&sv.r.car)store('ts.round',null)}}
 function crBuild(){const C=crLoad();return C&&CR_BUILDS[C.bld]?C.bld:'bal'}
-function showSlots(){crStash();const row=i=>{const s=crSlot(i),C=s&&s.C;return `<div style="background:#121a20;border-radius:12px;padding:10px;margin:8px 0;display:flex;gap:10px;align-items:center${i===crAct()&&C?';outline:2px solid #3fe0b0':''}"><div style="flex:1"><div style="font-weight:800">Slot ${i+1}${C?' · '+esc(C.name):''}</div><div style="opacity:.75;font-size:13px">${C?`${CR_BUILDS[C.bld]?CR_BUILDS[C.bld].n:'All-rounder'} · ${CR_TIERS[C.tier].n} · season ${C.season} · ${crMoney(C.earn)} · ${C.wins} wins`:'Empty'}</div></div>
+function showCareerSaves(){crStash();const row=i=>{const s=crSlot(i),C=s&&s.C;return `<div style="background:#121a20;border-radius:12px;padding:10px;margin:8px 0;display:flex;gap:10px;align-items:center${i===crAct()&&C?';outline:2px solid #3fe0b0':''}"><div style="flex:1"><div style="font-weight:800">Slot ${i+1}${C?' · '+esc(C.name):''}</div><div style="opacity:.75;font-size:13px">${C?`${CR_BUILDS[C.bld]?CR_BUILDS[C.bld].n:'All-rounder'} · ${CR_TIERS[C.tier].n} · season ${C.season} · ${crMoney(C.earn)} · ${C.wins} wins`:'Empty'}</div></div>
    <button class="btn" style="width:auto;margin:0;padding:8px 14px" data-p="${i}">${C?'Play':'New'}</button>${C?`<button class="btn alt" style="width:auto;margin:0;padding:8px 12px" data-d="${i}">Delete</button>`:''}</div>`};
   const full=[0,1,2].every(i=>crSlot(i));
   const s=show('scSetup',`<div class="pn"><div class="hdr"><button class="ib" id="slB">‹</button><h2>Career saves</h2></div><div class="gnote">Up to 3 careers. ${full?'All slots are full: delete one to start a new career.':'Pick a career or start a new one in an empty slot.'}</div>${[0,1,2].map(row).join('')}</div>`);
   $('slB').onclick=showMenu;s.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;crUse(i);showCareer()});
-  s.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.d,C=crSlot(i).C;if(confirm(`Delete career slot ${i+1} (${C.name})? This cannot be undone. Trophies stay on the shelf.`)){crDelSlot(i);showSlots()}})}
+  s.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.d,C=crSlot(i).C;if(confirm(`Delete career slot ${i+1} (${C.name})? This cannot be undone. Trophies stay on the shelf.`)){crDelSlot(i);showCareerSaves()}})}
 /* build picker inside New career (re-injected after every redraw of that screen); crNew stamps the chosen build */
 let CR_NEWBLD='bal';
 {const _cn=crNew;crNew=function(){const C=_cn.apply(this,arguments);C.bld=CR_NEWBLD;return C}}
 function crBldInject(){const go=$('crGo');if(!go||$('crBld'))return;const box=document.createElement('div');box.id='crBldBox';
   const draw=()=>{box.innerHTML=`<div class="sec">Player build</div><div class="seg" id="crBld" style="flex-wrap:wrap">${Object.keys(CR_BUILDS).map(k=>`<button style="flex:1 1 22%" data-v="${k}" class="${k===CR_NEWBLD?'sel':''}">${CR_BUILDS[k].n}</button>`).join('')}</div><div class="gnote" style="margin-top:6px">${CR_BUILDS[CR_NEWBLD].d}</div>`;
-    box.querySelector('#crBld').onclick=e=>{const b=e.target.closest('button');if(b){CR_NEWBLD=b.dataset.v;draw()}}};draw();go.before(box);setTimeout(()=>{const B=$('crB');if(B)B.onclick=showSlots},0)}
+    box.querySelector('#crBld').onclick=e=>{const b=e.target.closest('button');if(b){CR_NEWBLD=b.dataset.v;draw()}}};draw();go.before(box);setTimeout(()=>{const B=$('crB');if(B)B.onclick=showCareerSaves},0)}
 {const _show=show;show=function(id){const s=_show.apply(this,arguments);try{if(id==='scSetup'&&$('crGo')&&$('crNm'))crBldInject()}catch(e){}return s}}
 /* build effects in career rounds (not putts) */
 {const _ex=executeShot;executeShot=function(inp){try{if(G.round&&G.round.car&&G.club!==PUTTER&&inp){const b=crBuild();inp=Object.assign({},inp);
   if(b==='pow'){inp.power*=1.05;if(inp.face)inp.face*=1.2;if(inp.path)inp.path*=1.2}else if(b==='acc'){inp.power*=.97;if(inp.face)inp.face*=.75;if(inp.path)inp.path*=.75}else if(b==='con'){if(inp.err)inp.err*=.7}}}catch(e){}return _ex.call(this,inp)}}
 /* menu + career screen entry points go through the slot picker */
-{const _sm=showMenu;showMenu=function(){const r=_sm.apply(this,arguments);try{const b=$('mCareer');if(b){b.onclick=showSlots;const n=[0,1,2].filter(i=>crSlot(i)).length;if(n>1)b.querySelector('small')&&(b.querySelector('small').textContent+=` · ${n} saves`)}}catch(e){}return r}}
-{const _sc=showCareer;showCareer=function(){const r=_sc.apply(this,arguments);try{const C=crLoad();const B=$('crB');if(C&&B&&$('crScr')){B.onclick=showSlots;const d=$('crDel');if(d){d.textContent='Delete this career (slot '+(crAct()+1)+')';d.onclick=()=>{if(confirm('Delete this career? This cannot be undone. Trophies stay on the shelf.')){crDelSlot(crAct());showSlots()}}}
+{const _sm=showMenu;showMenu=function(){const r=_sm.apply(this,arguments);try{const b=$('mCareer');if(b){b.onclick=()=>{if(crLoad()||![0,1,2].some(i=>crSlot(i)))showCareer();else showCareerSaves()};const n=[0,1,2].filter(i=>crSlot(i)).length;if(n>1)b.querySelector('small')&&(b.querySelector('small').textContent+=` · ${n} saves`)}}catch(e){}return r}}
+{const _sc=showCareer;showCareer=function(){const r=_sc.apply(this,arguments);try{const C=crLoad();const B=$('crB');if(C&&B&&$('crScr')){B.onclick=showCareerSaves;const d=$('crDel');if(d){d.textContent='Delete this career (slot '+(crAct()+1)+')';d.onclick=()=>{if(confirm('Delete this career? This cannot be undone. Trophies stay on the shelf.')){crDelSlot(crAct());showCareerSaves()}}}
   const h=document.querySelector('#crScr .gnote');if(h)h.innerHTML+=` · build <b>${CR_BUILDS[crBuild()].n}</b>`}}catch(e){}return r}}
 
 /* v4.16: career money list + points list, course bios (career course guide + next-event link), club bios in the pro shop */
