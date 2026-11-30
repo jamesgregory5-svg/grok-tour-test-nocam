@@ -6340,6 +6340,7 @@ gfxInit(0);
   }
   function olClear(keepStash){
     olStopListen();
+    olStopHubWatch();
     if(!keepStash)olStash(null);
     ol=null;
     try{$('olBoard')&&$('olBoard').classList.add('hide')}catch(e){}
@@ -6741,6 +6742,71 @@ gfxInit(0);
     });
   }
 
+  var olHubList=[];
+  var olHubUnsub=null;
+  function olRtdb(){
+    try{return window.firebase&&firebase.database?firebase.database():null;}catch(e){return null}
+  }
+  function olStopHubWatch(){
+    if(olHubUnsub){try{olHubUnsub()}catch(e){} olHubUnsub=null;}
+  }
+  function olStartHubWatch(){
+    if(olHubUnsub||!(window.GrokAuth&&GrokAuth.watchOnline))return;
+    olHubUnsub=GrokAuth.watchOnline(function(list){
+      olHubList=list||[];
+      olRenderInvites();
+    });
+  }
+  function olRenderInvites(){
+    const box=$('olInviteList');
+    if(!box||!ol||!ol.code)return;
+    const uid=olUid();
+    const inRoom=(ol.room&&ol.room.players)||{};
+    const rows=(olHubList||[]).filter(u=>u&&u.uid!==uid&&!u.me&&!inRoom[u.uid]);
+    box.innerHTML=rows.length
+      ? rows.map(u=>`<button class="btn alt" type="button" data-inv="${esc(u.uid)}" data-name="${esc(u.name)}" style="width:auto;margin:6px 6px 0 0;padding:8px 12px">${esc(u.name)}<small>${esc((u.pages&&u.pages.length)?u.pages.join(', '):'online')}</small></button>`).join('')
+      : '<p class="gnote">Nobody else is online to invite right now.</p>';
+    box.querySelectorAll('[data-inv]').forEach(b=>{
+      b.onclick=()=>olInvitePlayer(b.getAttribute('data-inv'), b.getAttribute('data-name'));
+    });
+  }
+  function olInvitePlayer(uid, name){
+    const db=olRtdb();
+    if(!db||!ol||!ol.code){toast('Could not send the invite','',2000);return}
+    const from=olUid();
+    if(!from||from===uid)return;
+    const ref=db.ref('toursim/invites/'+uid+'/'+from);
+    ref.set({
+      from, fromName:olName(), code:ol.code,
+      at:firebase.database.ServerValue.TIMESTAMP,
+      status:'pending'
+    }).then(()=>{
+      toast('Invite sent to '+name,'They can join from the notification',2200);
+      const t=setTimeout(()=>{try{ref.off()}catch(e){}},180000);
+      ref.on('value',s=>{
+        const v=s.val();
+        if(!v)return;
+        if(v.status==='accepted'){clearTimeout(t);try{ref.off()}catch(e){}}
+        else if(v.status==='declined'){clearTimeout(t);try{ref.off()}catch(e){} ref.remove().catch(()=>{}); toast(name+' declined','',2000)}
+      });
+    }).catch(()=>toast('Could not send the invite','',2000));
+  }
+  window.__ggJoinTourInvite=function(item){
+    const code=item&&item.code;
+    if(!code)return;
+    olReady().then(function(){ if(olOnline()) olJoin(code,false); });
+  };
+  function olJoinFromLink(){
+    let code='';
+    try{code=new URLSearchParams(location.search||'').get('join')||'';}catch(e){}
+    if(!code)return;
+    try{
+      const u=new URL(location.href);
+      u.searchParams.delete('join');
+      history.replaceState(null,'',u.pathname+u.search+u.hash);
+    }catch(e){}
+    window.__ggJoinTourInvite({code});
+  }
   function olRenderLobby(room){
     if(!room||room.status!=='lobby')return;
     if(G.mode==='round')return;
@@ -6761,6 +6827,9 @@ gfxInit(0);
       <p class="gnote">Share this code. ${esc((c&&c.name)||room.cid)} · ${esc(tee)} tees · ${esc(holeTxt)} · ${esc(diff)}. ${list.length} of ${OL_MAX} players.</p>
       <div class="sec">Players</div>
       <ul class="ol-people">${rows}</ul>
+      <div class="sec">Invite someone online</div>
+      <div id="olInviteList"></div>
+      <p class="gnote">They get a notification with a Join button, even if they are in another game.</p>
       ${isHost?'<button class="btn" id="olStart">Start the round<small>Everyone tees off at the same time</small></button><button class="btn alt c" id="olClose">Close room</button>':'<p class="gnote">Waiting for the host to start.</p><button class="btn alt c" id="olLeave">Leave</button>'}
     </div>`);
     $('olB').onclick=()=>olLeaveLobby();
@@ -6770,6 +6839,8 @@ gfxInit(0);
       $('olStart').onclick=()=>olStart(room.code);
       $('olClose').onclick=()=>olClose(room.code);
     }else if($('olLeave'))$('olLeave').onclick=()=>olLeaveLobby();
+    olStartHubWatch();
+    olRenderInvites();
   }
   function olStart(code){
     const btn=$('olStart'); if(btn)btn.disabled=true;
@@ -6862,6 +6933,7 @@ gfxInit(0);
     beginRound:olBeginRound, resume:olResumePlay, clear:olClear, db:olDb
   };
   try{crIngestHash(olShowHome)}catch(e){}
+  try{olJoinFromLink()}catch(e){}
 })();
 
 </script>
