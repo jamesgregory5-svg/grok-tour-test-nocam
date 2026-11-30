@@ -414,6 +414,41 @@ html,body,button,input,select,textarea{font-family:Outfit,"Helvetica Neue",syste
 #crScr a[style*="color:#3fe0b0"]{color:var(--mc-green)!important}
 
 
+/* v1.15.0: online multiplayer lobby + live leaderboard */
+.ol-lab{display:block;margin:10px 0;font-size:13px;color:var(--mc-mute);letter-spacing:.04em}
+.ol-lab select,.ol-lab input{
+  display:block;width:100%;margin-top:6px;height:42px;padding:0 12px;
+  background:#fff;border:1.5px solid rgba(28,30,27,.16);border-radius:12px;
+  color:var(--mc-ink);font:inherit
+}
+.ol-code{
+  font:800 36px/1.1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  letter-spacing:.2em;text-align:center;padding:14px 8px;margin:8px 0 4px;
+  background:#fff;border:1.5px solid rgba(28,30,27,.12);border-radius:16px;
+  color:var(--mc-ink);cursor:pointer
+}
+.ol-people{list-style:none;margin:0 0 12px;padding:0}
+.ol-people li{background:#fff;border:1.5px solid rgba(28,30,27,.1);border-radius:12px;padding:10px 12px;margin:6px 0}
+.ol-people li.me{border-color:var(--mc-green)}
+#olBoard{
+  position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(86px + env(safe-area-inset-top));
+  z-index:40;width:min(230px,46vw);background:rgba(8,14,18,.78);color:#f3f1eb;
+  border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 10px 10px;
+  backdrop-filter:blur(8px);font:600 12px/1.25 system-ui,sans-serif;pointer-events:auto
+}
+#olBoard .ol-hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+#olBoard table{width:100%;border-collapse:collapse}
+#olBoard td{padding:3px 2px}
+#olBoard td:nth-child(2),#olBoard td:nth-child(3),#olBoard td:nth-child(4){text-align:right;font-variant-numeric:tabular-nums}
+#olBoard tr.me{color:#7cf0d0;font-weight:800}
+#olBoard tr.muted{opacity:.5}
+#olBoard small{opacity:.7;font-weight:600}
+#olToggle.sel{outline:2px solid #3fe0b0}
+.ol-final{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 14px}
+.ol-final th{text-align:left;color:var(--mc-mute);font-weight:600;padding:6px 4px}
+.ol-final td{padding:8px 4px;border-top:1px solid rgba(28,30,27,.08)}
+.ol-final tr.me{font-weight:800;color:var(--mc-green)}
+
 </style>
 </head>
 <body>
@@ -437,6 +472,7 @@ html,body,button,input,select,textarea{font-family:Outfit,"Helvetica Neue",syste
 <div id="intro"><div class="card" id="introC"></div></div>
 <div id="rpBan"><b>REPLAY</b><span>Tap to skip</span></div><button id="rpOffer"><b id="rpOT">Great shot</b><span>Watch replay</span></button><div id="mpBan"><b id="mpN"></b><span id="mpS"></span></div>
 <div id="toast"><b id="tB"></b><span id="tS"></span></div>
+<div id="olBoard" class="hide" aria-live="polite"></div>
 <button class="btn c" id="next" style="width:min(320px,80vw)">Next hole ▸</button>
 <div id="rangeP"><div class="tabs"><button data-t="d" class="sel">DISPERSION</button><button data-t="b">MY BAG</button><button data-t="s">SESSION</button></div><canvas id="rangeC" width="620" height="520"></canvas></div>
 <div class="screen" id="scMenu"></div>
@@ -447,7 +483,7 @@ html,body,button,input,select,textarea{font-family:Outfit,"Helvetica Neue",syste
 <div id="ldr" style="position:fixed;inset:0;z-index:9999;background:#0b1014;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#e8eef2;font:700 28px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.18em;transition:opacity .6s ease"><div>LOADING</div><div style="width:min(420px,70vw)"><div style="height:10px;background:#1a2430;border-radius:999px;overflow:hidden;border:1px solid #2a3a44"><div id="ldrBar" style="height:100%;width:0%;background:linear-gradient(90deg,#3fe0b0,#7cf0d0);border-radius:999px;box-sizing:border-box;transition:none"></div></div><div id="ldrPct" style="margin-top:8px;text-align:center;font:800 14px/1.2 system-ui,sans-serif;letter-spacing:.12em;opacity:.85">0%</div></div></div><div id="fps"></div><div id="gimme"><div class="gb"><b>GIMME</b><span id="gimmeS"></span></div></div>
 <script type="text/x-tour" id="gsrc">
 'use strict';
-const VERSION='v1.14.10';
+const VERSION='v1.15.0';
 const TAU=Math.PI*2,DEG=Math.PI/180;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
 const pad=n=>String(n).padStart(2,'0');
@@ -6104,6 +6140,574 @@ gfxInit(0);
   lead.forEach((b,i)=>{b.classList.add('main');b.classList.toggle('pri',i===0)});
   for(const b of [...lead].reverse())m.prepend(b);
   const sep=document.createElement('div');sep.className='sep';m.insertBefore(sep,m.children[lead.length])}}catch(e){}return out}}
+</script>
+<script>
+/* v1.15.0: online multiplayer — same course at the same time, live leaderboard (Firestore) */
+(function(){
+  const OL_MAX=8, OL_CODE=5, OL_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const OL_LOBBY_MS=45*60*1000, OL_PLAY_MS=4*60*60*1000;
+  const OL_NOTE=['albatross','eagle','birdie','ace'];
+  let ol=null; /* {code, unsubRoom, unsubScores, scores, room, started, lastToast:{}} */
+  let olHb=0, olWriteAt=0, olWriteTimer=0;
+
+  function olDb(){
+    try{
+      if(window.GrokAuth&&typeof GrokAuth.firestore==='function'){
+        const d=GrokAuth.firestore(); if(d)return d;
+      }
+      if(window.firebase&&firebase.firestore)return firebase.firestore();
+    }catch(e){}
+    return null;
+  }
+  function olReady(){return (window.GrokAuth&&typeof GrokAuth.whenReady==='function')?GrokAuth.whenReady():Promise.resolve()}
+  function olOnline(){return !!(window.GrokAuth&&GrokAuth.usesOnlineAccounts&&GrokAuth.usesOnlineAccounts()&&olDb()&&olUid())}
+  function olUid(){try{return (GrokAuth.currentUid&&GrokAuth.currentUid())||null}catch(e){return null}}
+  function olName(){
+    try{
+      const n=(GrokAuth.currentUser&&GrokAuth.currentUser())||(typeof ownerName==='function'&&ownerName())||'Player';
+      return String(n||'Player').replace(/\s+/g,' ').trim().slice(0,20)||'Player';
+    }catch(e){return 'Player'}
+  }
+  function olNewCode(){let s=''; for(let i=0;i<OL_CODE;i++)s+=OL_ABC[Math.floor(Math.random()*OL_ABC.length)]; return s}
+  /* typo-fix: 0/1/I typed as O/L (those letters are not used in codes) */
+  function olParseCode(s){
+    return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/0/g,'O').replace(/1/g,'L').replace(/I/g,'L').slice(0,OL_CODE);
+  }
+  function olRef(code){return olDb().collection('mpRooms').doc(code)}
+  function olScores(code){return olRef(code).collection('scores')}
+  function olNow(){return Date.now()}
+  function olStash(code){try{if(code)store('ts.ol',{code,uid:olUid(),at:olNow()});else store('ts.ol',null)}catch(e){}}
+  function olSaved(){try{return store('ts.ol')}catch(e){return null}}
+  function olIs(){return !!(G.round&&G.round.ol&&G.round.ol.code)}
+  function olErr(e){
+    const m=(e&&e.message)||String(e||'Something went wrong');
+    if(/permission|insufficient/i.test(m))return "Couldn't join that room. Check the code, or it may have started or expired.";
+    if(/not found|no document|offline/i.test(m))return "Couldn't reach the room. Check the code and your connection.";
+    return m;
+  }
+
+  function olStopListen(){
+    if(!ol)return;
+    try{if(ol.unsubRoom)ol.unsubRoom()}catch(e){}
+    try{if(ol.unsubScores)ol.unsubScores()}catch(e){}
+    ol.unsubRoom=ol.unsubScores=null;
+    if(olHb){clearInterval(olHb);olHb=0}
+  }
+  function olClear(keepStash){
+    olStopListen();
+    if(!keepStash)olStash(null);
+    ol=null;
+    try{$('olBoard')&&$('olBoard').classList.add('hide')}catch(e){}
+    try{$('olToggle')&&$('olToggle').classList.add('hide')}catch(e){}
+  }
+
+  function olPlayerList(room){
+    const p=room&&room.players||{};
+    return Object.keys(p).map(k=>p[k]).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));
+  }
+  function olKindFor(sc, par){
+    if(!par||!sc)return null;
+    if(sc===1)return 'ace';
+    const d=sc-par;
+    if(d<=-3)return 'albatross';
+    if(d===-2)return 'eagle';
+    if(d===-1)return 'birdie';
+    return null;
+  }
+  function olKindLabel(k){return {ace:'hole-in-one',albatross:'an albatross',eagle:'an eagle',birdie:'a birdie'}[k]||k}
+
+  function olBoardRows(room, scores){
+    const members=olPlayerList(room);
+    const by=scores||(ol&&ol.scores)||{};
+    const rows=members.map(m=>{
+      const s=by[m.uid]||{};
+      const fin=!!s.finished;
+      return {
+        uid:m.uid, name:s.name||m.name||'Player', host:!!m.host,
+        toPar:Number.isFinite(s.toPar)?s.toPar:0,
+        hole:s.finished?'F':(s.hole||'—'),
+        i:s.i||0, strokes:s.strokes||0, total:s.total||0, finished:fin,
+        connected:s.connected!==false, lastKind:s.lastKind||null, lastHole:s.lastHole, lastAt:s.lastAt||0
+      };
+    });
+    rows.sort((a,b)=>{
+      if(a.finished!==b.finished)return a.finished?1:-1;
+      if(a.toPar!==b.toPar)return a.toPar-b.toPar;
+      return (a.i||0)-(b.i||0);
+    });
+    return rows;
+  }
+  function olPaintBoard(){
+    const el=$('olBoard'); if(!el||!ol||!ol.room)return;
+    const me=olUid();
+    const rows=olBoardRows(ol.room, ol.scores);
+    el.innerHTML='<div class="ol-hd"><b>Live board</b><span>'+esc(ol.room.code||'')+'</span></div><table>'+
+      rows.map(r=>{
+        const meCls=r.uid===me?' me':'';
+        const off=r.connected?'':' muted';
+        return '<tr class="'+meCls+off+'"><td>'+esc(r.name)+(r.uid===me?' <small>you</small>':'')+'</td><td>'+fmtPar(r.toPar)+'</td><td>'+(r.finished?'F':('H'+r.hole))+'</td><td>'+(r.finished?r.total:(r.strokes||'—'))+'</td></tr>';
+      }).join('')+'</table>';
+  }
+  function olShowBoard(on){
+    const b=$('olBoard'), t=$('olToggle');
+    if(!b||!t)return;
+    if(on===undefined)on=b.classList.contains('hide');
+    b.classList.toggle('hide', !on);
+    t.classList.remove('hide');
+    t.classList.toggle('sel', !!on);
+    t.textContent=on?'BOARD ▴':'BOARD';
+    if(on)olPaintBoard();
+  }
+  function olEnsureHud(){
+    try{
+      const acts=$('acts');
+      if(acts&&!$('olToggle')){
+        const t=document.createElement('button');
+        t.className='ib hide'; t.id='olToggle'; t.title='Live leaderboard'; t.textContent='BOARD';
+        t.onclick=()=>olShowBoard();
+        acts.appendChild(t);
+      }
+    }catch(e){}
+  }
+
+  function olNoticeToasts(scores){
+    if(!ol)return;
+    const me=olUid();
+    const seen=ol.lastToast||(ol.lastToast={});
+    Object.keys(scores||{}).forEach(uid=>{
+      if(uid===me)return;
+      const s=scores[uid]; if(!s||!s.lastKind||!s.lastAt)return;
+      if(!OL_NOTE.includes(s.lastKind))return;
+      if(seen[uid]===s.lastAt)return;
+      seen[uid]=s.lastAt;
+      const hole=s.lastHole||s.hole||'';
+      const who=s.name||'Someone';
+      try{toast(who+' made '+olKindLabel(s.lastKind), hole?('Hole '+hole):'', 2800)}catch(e){}
+    });
+  }
+
+  function olListen(code){
+    olStopListen();
+    if(!ol)ol={code,scores:{},room:null,started:false,lastToast:{}};
+    ol.code=code;
+    ol.unsubRoom=olRef(code).onSnapshot(snap=>{
+      if(!snap.exists){ if(ol&&ol.started){try{toast('Room closed','',2000)}catch(e){}} return; }
+      const room=snap.data();
+      if(!room)return;
+      if(ol)ol.room=room;
+      if(room.status==='closed'&&!(G.round&&G.round.ol)){
+        try{toast('The host left the room','',2200)}catch(e){}
+        olClear();
+        try{showMenu()}catch(e){}
+        return;
+      }
+      if(room.status==='lobby') olRenderLobby(room);
+      if(room.status==='playing'&&ol&&!ol.started) olBeginRound(room);
+      if((room.status==='playing'||room.status==='done')&&ol&&ol.started) olPaintBoard();
+      if(room.status==='done'&&ol&&ol.started&&G.mode==='summary') olShowFinish();
+    }, err=>{console.warn('ol room', err)});
+    ol.unsubScores=olScores(code).onSnapshot(snap=>{
+      const map={};
+      snap.forEach(d=>{map[d.id]=d.data()});
+      if(ol){ol.scores=map; olNoticeToasts(map); if(ol.started)olPaintBoard(); if(ol.room&&ol.room.status==='lobby')olRenderLobby(ol.room)}
+    }, err=>{console.warn('ol scores', err)});
+    if(olHb)clearInterval(olHb);
+    olHb=setInterval(()=>{try{olHeartbeat()}catch(e){}},40000);
+  }
+
+  function olScorePayload(extra){
+    const r=G.round, me=olUid(), name=olName();
+    const now=olNow();
+    const sc=(r&&Array.isArray(r.sc))?r.sc.slice():[];
+    let total=0, holesDone=0, parDone=0, kind=null, lastHole=null;
+    if(r&&typeof cpar==='function'){
+      const CP=cpar(CID[r.cid], r.tee);
+      for(let i=0;i<r.n;i++){
+        if(Number.isFinite(sc[i])){total+=sc[i]; holesDone++; parDone+=CP[r.start+i]||0;
+          if(i===r.i){kind=olKindFor(sc[i], CP[r.start+i]); lastHole=r.start+i+1}}
+      }
+    }else{
+      for(let i=0;i<sc.length;i++)if(Number.isFinite(sc[i])){total+=sc[i]; holesDone++}
+    }
+    const cur=r&&G.phase!=='holed'?(G.strokes||0):0;
+    const toPar=holesDone?(total-parDone):0;
+    const finished=!!(r&&r.n&&holesDone>=r.n);
+    const ball=G.ball||{};
+    const payload={
+      uid:me, name,
+      i:r?r.i:0,
+      hole:r?(r.start+r.i+1):0,
+      strokes:r?(G.phase==='holed'?(sc[r.i]||G.strokes||0):(G.strokes||0)):0,
+      total:total+(finished?0:0),
+      toPar,
+      sc,
+      finished,
+      ballX:Number.isFinite(ball.x)?Math.round(ball.x*100)/100:0,
+      ballY:Number.isFinite(ball.y)?Math.round(ball.y*100)/100:0,
+      ballSurf:Number.isFinite(ball.surf)?ball.surf:0,
+      putts:G.putts||0,
+      pen:G.pen||0,
+      connected:true,
+      lastSeen:now,
+      lastKind:kind||null,
+      lastHole:lastHole||null,
+      lastAt:kind?now:0,
+      updatedAt:now
+    };
+    if(extra)Object.assign(payload, extra);
+    return payload;
+  }
+  function olWriteScore(force, extra){
+    if(!ol||!ol.code||!olUid()||!olDb())return Promise.resolve();
+    const now=olNow();
+    if(!force&&now-olWriteAt<400){
+      clearTimeout(olWriteTimer);
+      olWriteTimer=setTimeout(()=>olWriteScore(true, extra), 420);
+      return Promise.resolve();
+    }
+    olWriteAt=now;
+    const data=olScorePayload(extra);
+    return olScores(ol.code).doc(olUid()).set(data).catch(e=>console.warn('ol score', e));
+  }
+  function olHeartbeat(){
+    if(!ol||!ol.code||!olUid())return;
+    const ref=olScores(ol.code).doc(olUid());
+    const now=olNow();
+    ref.get().then(s=>{
+      if(s.exists)return ref.update({connected:true,lastSeen:now,updatedAt:now});
+      return olWriteScore(true);
+    }).catch(()=>{});
+  }
+
+  function olBeginRound(room){
+    if(!room||!CID[room.cid])return;
+    if(ol)ol.started=true;
+    olStash(room.code);
+    olEnsureHud();
+    try{if(typeof hideScreens==='function')hideScreens()}catch(e){}
+    try{if(Number.isFinite(room.diff))store('ts.diff', room.diff)}catch(e){}
+    try{if(room.tod)store('ts.tod', room.tod)}catch(e){}
+    try{
+      startRound(room.cid, room.tee|0, room.start|0, room.n|0, [{name:olName(),owner:1}], 0, room.tod||undefined);
+      if(G.round)G.round.ol={code:room.code, uid:olUid()};
+    }catch(e){console.warn('ol begin', e)}
+    olShowBoard(true);
+    olWriteScore(true);
+  }
+  function olResumePlay(room, mine){
+    if(!room||!CID[room.cid])return;
+    if(ol)ol.started=true;
+    olStash(room.code);
+    olEnsureHud();
+    try{
+      startRound(room.cid, room.tee|0, room.start|0, room.n|0, [{name:olName(),owner:1}], 0, room.tod||undefined);
+    }catch(e){console.warn('ol resume', e)}
+    const r=G.round; if(!r){olShowBoard(true);olWriteScore(true,{lastKind:null,lastAt:0});return;}
+    r.ol={code:room.code, uid:olUid()};
+    if(mine&&Array.isArray(mine.sc)){
+      r.sc=mine.sc.slice();
+      r.i=Math.max(0, Math.min(r.n-1, mine.i|0));
+    }
+    if(mine&&mine.finished){
+      r.i=r.n-1;
+      try{finishRound()}catch(e){olShowFinish()}
+      return;
+    }
+    const hs=(!mine||mine.finished||(mine.sc&&Number.isFinite(mine.sc[r.i])))?null:{
+      ball:{x:mine.ballX||0,y:mine.ballY||0,surf:mine.ballSurf||0},
+      strokes:mine.strokes||0, pen:mine.pen||0, putts:mine.putts||0,
+      hs:{fir:null,gir:false,dr:0}, lm:null
+    };
+    if(mine&&mine.sc&&Number.isFinite(mine.sc[r.i])){
+      /* already holed this hole — show the next-hole button / advance */
+      G.phase='holed'; G.ballOn=false; updHUD();
+      $('next').textContent=r.i>=r.n-1?'Finish round ▸':'Next hole ▸';
+      $('next').style.display='block';
+      try{if(G.phase==='intro')endIntro()}catch(e){}
+    }else{
+      loadRoundHole(hs);
+    }
+    olShowBoard(true);
+    olWriteScore(true, {lastKind:null,lastAt:0});
+  }
+
+  function olNeedOnline(then){
+    const box=function(msg){
+      show('scSetup',`<div class="pn"><div class="hdr"><button class="ib" id="olB">‹</button><h2>Multiplayer</h2></div>
+        <p class="gnote">${esc(msg)}</p>
+        <button class="btn c" id="olOk">Back</button></div>`);
+      $('olB').onclick=$('olOk').onclick=showMenu;
+    };
+    if(!(window.GrokAuth&&GrokAuth.usesOnlineAccounts&&GrokAuth.usesOnlineAccounts())){
+      box('Online multiplayer runs on the Grok Games site. Sign in there, then open Tour Sim — it will not work from a downloaded zip.');
+      return;
+    }
+    olReady().then(function(){
+      if(!olDb()||!olUid()){box('Sign in to Grok Games, then open Tour Sim to host or join a room.'); return}
+      then();
+    }).catch(function(){box('Could not reach the sign-in service. Check your connection and try again.')});
+  }
+
+  function olShowHome(){
+    olNeedOnline(function(){
+      const saved=olSaved();
+      show('scSetup',`<div class="pn"><div class="hdr"><button class="ib" id="olB">‹</button><h2>Multiplayer</h2></div>
+        <p class="gnote">Everyone plays the same course at the same time, each on their own device, with a live leaderboard. Up to ${OL_MAX} players.</p>
+        <button class="btn" id="olCreate">Create a room<small>Pick a course and share the join code</small></button>
+        <button class="btn alt" id="olJoinBtn">Join a room<small>Enter a 5-letter code</small></button>
+        ${saved&&saved.code?`<button class="btn alt" id="olRe">Rejoin ${esc(saved.code)}<small>Restore your round if it is still going</small></button>`:''}
+      </div>`);
+      $('olB').onclick=showMenu;
+      $('olCreate').onclick=olShowCreate;
+      $('olJoinBtn').onclick=olShowJoin;
+      const re=$('olRe'); if(re)re.onclick=()=>olJoin(saved.code, true);
+    });
+  }
+
+  function olCourseOptions(){
+    const list=(typeof COURSES!=='undefined'&&COURSES)?COURSES:[];
+    return list.map(c=>{
+      const par=(c.par||[]).reduce((a,b)=>a+b,0);
+      return `<option value="${esc(c.id)}">${esc(c.name)}${c.home?' (home)':''} · Par ${par}</option>`;
+    }).join('');
+  }
+  function olTeeOptions(cid){
+    const c=CID[cid]; if(!c)return '';
+    return c.tees.map((t,i)=>`<option value="${i}">${esc(t.n)}</option>`).join('');
+  }
+  function olDiffOptions(){
+    const cur=(typeof diffI==='function')?diffI():2;
+    return DIFF.map((d,i)=>`<option value="${i}"${i===cur?' selected':''}>${esc(d[0])}</option>`).join('');
+  }
+  function olShowCreate(){
+    olNeedOnline(function(){
+      const first=(COURSES[0]&&COURSES[0].id)||'lookaway';
+      show('scSetup',`<div class="pn"><div class="hdr"><button class="ib" id="olB">‹</button><h2>Create a room</h2></div>
+        <label class="ol-lab">Course <select id="olCid">${olCourseOptions()}</select></label>
+        <label class="ol-lab">Tees <select id="olTee">${olTeeOptions(first)}</select></label>
+        <div class="sec">Holes</div>
+        <div class="seg" id="olHoles"><button data-h="18" class="sel">18</button><button data-h="9f">Front 9</button><button data-h="9b">Back 9</button></div>
+        <label class="ol-lab">Difficulty <select id="olDiff">${olDiffOptions()}</select></label>
+        <p class="gnote">You'll get a short join code to share. Up to ${OL_MAX} players, including you.</p>
+        <button class="btn" id="olGo">Create room</button>
+      </div>`);
+      $('olB').onclick=olShowHome;
+      $('olCid').onchange=function(){$('olTee').innerHTML=olTeeOptions(this.value)};
+      let holes='18';
+      $('olHoles').onclick=e=>{const b=e.target.closest('button'); if(!b)return; holes=b.dataset.h; for(const x of $('olHoles').querySelectorAll('button'))x.classList.toggle('sel',x===b)};
+      $('olGo').onclick=()=>olCreate($('olCid').value, +$('olTee').value, holes, +$('olDiff').value);
+    });
+  }
+  function olHolesSpec(h){
+    if(h==='9f')return {holes:9,start:0,n:9};
+    if(h==='9b')return {holes:9,start:9,n:9};
+    return {holes:18,start:0,n:18};
+  }
+  function olCreate(cid, tee, holes, diff){
+    if(!CID[cid]){toast('Pick a course','',1600);return}
+    const spec=olHolesSpec(holes);
+    const name=olName(), uid=olUid(), now=olNow();
+    const tryOnce=function(code){
+      const players={}; players[uid]={uid,name,host:true,joinedAt:now};
+      const data={
+        v:1, code, hostUid:uid, hostName:name, cid, tee:tee|0,
+        holes:spec.holes, start:spec.start, n:spec.n, diff:diff|0,
+        tod:(typeof todKey==='function'&&todKey())||'midday',
+        status:'lobby', createdAt:now, startedAt:null,
+        expiresAt:now+OL_LOBBY_MS, updatedAt:now,
+        maxPlayers:OL_MAX, playerCount:1, players
+      };
+      return olDb().runTransaction(tx=>tx.get(olRef(code)).then(snap=>{
+        if(snap.exists){const err=new Error('already-exists'); err.code='already-exists'; throw err;}
+        tx.set(olRef(code), data);
+      })).then(()=>code);
+    };
+    let chain=Promise.reject(), n=0;
+    const attempt=function(){ n++; const code=olNewCode(); return tryOnce(code).catch(err=>{
+      if(n<8 && err && /already-exists/i.test(err.code||err.message||'')) return attempt();
+      throw err;
+    })};
+    const btn=$('olGo'); if(btn)btn.disabled=true;
+    attempt().then(code=>{
+      ol={code,scores:{},room:null,started:false,lastToast:{}};
+      olStash(code);
+      olListen(code);
+      olWriteScore(true, {i:0,hole:0,strokes:0,total:0,toPar:0,sc:[],finished:false,lastKind:null,lastAt:0});
+    }).catch(e=>{
+      if(btn)btn.disabled=false;
+      toast("Couldn't create the room", olErr(e), 2600);
+    });
+  }
+
+  function olShowJoin(){
+    olNeedOnline(function(){
+      show('scSetup',`<div class="pn"><div class="hdr"><button class="ib" id="olB">‹</button><h2>Join a room</h2></div>
+        <label class="ol-lab">Join code <input id="olCode" maxlength="5" spellcheck="false" placeholder="ABC12" autocomplete="off"></label>
+        <p class="gnote">Ask the host for the 5-character code. You'll play under the name ${esc(olName())}.</p>
+        <button class="btn" id="olGo">Join</button>
+      </div>`);
+      $('olB').onclick=olShowHome;
+      const inp=$('olCode'); inp.focus();
+      inp.addEventListener('input',()=>{inp.value=olParseCode(inp.value)});
+      $('olGo').onclick=()=>olJoin(inp.value,false);
+      inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();olJoin(inp.value,false)}});
+    });
+  }
+  function olJoin(raw, isRejoin){
+    const code=olParseCode(raw);
+    if(code.length!==OL_CODE){toast('Enter the 5-character code','',2000);return}
+    const uid=olUid(), name=olName(), now=olNow();
+    const ref=olRef(code);
+    const btn=$('olGo'); if(btn)btn.disabled=true;
+    olDb().runTransaction(tx=>tx.get(ref).then(snap=>{
+      if(!snap.exists) throw new Error('No room uses that code.');
+      const room=snap.data();
+      if(room.expiresAt&&now>room.expiresAt) throw new Error('That room has expired.');
+      if(room.status==='closed') throw new Error('That room has closed.');
+      if(room.players&&room.players[uid]) return room; /* already in — rejoin */
+      if(room.status!=='lobby') throw new Error('That round has already started. You can only rejoin if you were already in it.');
+      if((room.playerCount||0)>=(room.maxPlayers||OL_MAX)) throw new Error('That room is full (8 players).');
+      const players=Object.assign({}, room.players||{});
+      players[uid]={uid,name,host:false,joinedAt:now};
+      tx.update(ref,{players, playerCount:(room.playerCount||0)+1, updatedAt:now});
+      return Object.assign({}, room, {players, playerCount:(room.playerCount||0)+1});
+    })).then(room=>{
+      ol={code,scores:{},room,started:false,lastToast:{}};
+      olStash(code);
+      olListen(code);
+      if(room.status==='playing'||room.status==='done'){
+        return olScores(code).doc(uid).get().then(s=>olResumePlay(room, s.exists?s.data():null));
+      }
+      olWriteScore(true, {i:0,hole:0,strokes:0,total:0,toPar:0,sc:[],finished:false,lastKind:null,lastAt:0});
+      olRenderLobby(room);
+    }).catch(e=>{
+      if(btn)btn.disabled=false;
+      toast(isRejoin?"Couldn't rejoin":"Couldn't join", olErr(e), 2800);
+    });
+  }
+
+  function olRenderLobby(room){
+    if(!room||room.status!=='lobby')return;
+    if(G.mode==='round')return;
+    const uid=olUid();
+    const isHost=room.hostUid===uid;
+    const list=olPlayerList(room);
+    const rows=list.map(p=>{
+      const s=(ol&&ol.scores&&ol.scores[p.uid])||{};
+      const live=s.connected!==false;
+      return `<li${p.uid===uid?' class="me"':''}><b>${esc(p.name)}</b>${p.host?' <small>host</small>':''}${p.uid===uid?' <small>you</small>':''}${live?'':' <small>away</small>'}</li>`;
+    }).join('');
+    const c=CID[room.cid];
+    const holeTxt=room.n===18?'18 holes':(room.start===9?'Back 9':'Front 9');
+    const tee=(c&&c.tees[room.tee]&&c.tees[room.tee].n)||'';
+    const diff=(DIFF[room.diff]&&DIFF[room.diff][0])||'';
+    show('scSetup',`<div class="pn" id="olLobby"><div class="hdr"><button class="ib" id="olB">‹</button><h2>Room ${esc(room.code)}</h2></div>
+      <div class="ol-code" id="olCodeCopy" title="Copy code">${esc(room.code)}</div>
+      <p class="gnote">Share this code. ${esc((c&&c.name)||room.cid)} · ${esc(tee)} tees · ${esc(holeTxt)} · ${esc(diff)}. ${list.length} of ${OL_MAX} players.</p>
+      <div class="sec">Players</div>
+      <ul class="ol-people">${rows}</ul>
+      ${isHost?'<button class="btn" id="olStart">Start the round<small>Everyone tees off at the same time</small></button><button class="btn alt c" id="olClose">Close room</button>':'<p class="gnote">Waiting for the host to start.</p><button class="btn alt c" id="olLeave">Leave</button>'}
+    </div>`);
+    $('olB').onclick=()=>olLeaveLobby();
+    const copy=$('olCodeCopy');
+    if(copy)copy.onclick=()=>{try{navigator.clipboard.writeText(room.code); toast('Code copied', room.code, 1400)}catch(e){toast(room.code,'Share this code',2000)}};
+    if(isHost){
+      $('olStart').onclick=()=>olStart(room.code);
+      $('olClose').onclick=()=>olClose(room.code);
+    }else if($('olLeave'))$('olLeave').onclick=()=>olLeaveLobby();
+  }
+  function olStart(code){
+    const btn=$('olStart'); if(btn)btn.disabled=true;
+    const now=olNow();
+    olRef(code).update({status:'playing', startedAt:now, expiresAt:now+OL_PLAY_MS, updatedAt:now})
+      .catch(e=>{if(btn)btn.disabled=false; toast("Couldn't start", olErr(e), 2200)});
+  }
+  function olClose(code){
+    const now=olNow();
+    olRef(code).update({status:'closed', updatedAt:now}).then(()=>{
+      olClear(); showMenu();
+    }).catch(e=>toast("Couldn't close the room", olErr(e), 2200));
+  }
+  function olLeaveLobby(){
+    /* Stay listed so a mid-lobby refresh can rejoin; just stop listening and go back. */
+    olClear(true); olShowHome();
+  }
+  function olMarkFinished(r){
+    if(!ol||!ol.code)return;
+    olWriteScore(true, {finished:true}).then(()=>{
+      const scores=ol.scores||{};
+      const members=olPlayerList(ol.room||{});
+      const all=members.length&&members.every(m=>scores[m.uid]&&scores[m.uid].finished);
+      if(all&&ol.room&&ol.room.status==='playing'){
+        olRef(ol.code).update({status:'done', updatedAt:olNow()}).catch(()=>{});
+      }
+    });
+  }
+  function olShowFinish(){
+    if(!ol||!ol.room)return;
+    const rows=olBoardRows(ol.room, ol.scores);
+    const c=CID[ol.room.cid];
+    const table=rows.map((r,i)=>`<tr class="${r.uid===olUid()?'me':''}"><td>${i+1}</td><td>${esc(r.name)}${r.uid===olUid()?' (you)':''}</td><td>${fmtPar(r.toPar)}</td><td>${r.total||'—'}</td></tr>`).join('');
+    show('scSetup',`<div class="pn"><div class="hdr"><h2>Live leaderboard</h2></div>
+      <p class="gnote">${esc((c&&c.name)||'Round')} · ${esc(ol.room.code)}</p>
+      <table class="ol-final"><thead><tr><th>#</th><th>Player</th><th>To par</th><th>Total</th></tr></thead><tbody>${table}</tbody></table>
+      <button class="btn c" id="olDone">Main menu</button>
+    </div>`);
+    $('olDone').onclick=()=>{olClear(); leaveToMenu();};
+    olShowBoard(true);
+  }
+
+  function olOnHoled(){ if(!olIs())return; try{olWriteScore(true)}catch(e){} }
+  function olOnShot(){ if(!olIs())return; try{olWriteScore(false)}catch(e){} }
+  function olOnLeave(){
+    if(!ol||!ol.code)return;
+    const code=ol.code, wasHost=ol.room&&ol.room.hostUid===olUid(), inLobby=ol.room&&ol.room.status==='lobby';
+    try{olScores(code).doc(olUid()).update({connected:false,lastSeen:olNow(),updatedAt:olNow()})}catch(e){}
+    if(wasHost&&inLobby){ try{olRef(code).update({status:'closed',updatedAt:olNow()})}catch(e){} olClear(); }
+    else { olStopListen(); /* keep stash so they can rejoin */ }
+  }
+
+  /* hooks — online play never uses pass-and-play isMP() */
+  {const _sm=showMenu; showMenu=function(){const r=_sm.apply(this,arguments); try{
+    const p=$('mCareer')||$('mPlay');
+    if(p&&!$('mOL')){
+      const b=document.createElement('button');
+      b.className='btn alt'; b.id='mOL';
+      b.innerHTML='Multiplayer<small>Same course at the same time · live leaderboard</small>';
+      b.onclick=olShowHome;
+      p.after(b);
+    }
+    const m=document.querySelector('#scMenu .menu');
+    const lead=$('mOL');
+    if(m&&lead){
+      lead.classList.add('main');
+      const sep=m.querySelector('.sep');
+      if(sep)m.insertBefore(lead, sep);
+    }
+  }catch(e){} return r}}
+  {const _fs=finishShot; finishShot=function(){const r=_fs.apply(this,arguments); try{if(G.phase!=='holed')olOnShot()}catch(e){} return r}}
+  {const _h=holed; holed=function(){const r=_h.apply(this,arguments); try{olOnHoled()}catch(e){} return r}}
+  {const _p=pickUp; pickUp=function(){const r=_p.apply(this,arguments); try{olOnHoled()}catch(e){} return r}}
+  {const _nh=nextHole; nextHole=function(){const r=_nh.apply(this,arguments); try{if(olIs())olWriteScore(true,{lastKind:null,lastAt:0})}catch(e){} return r}}
+  {const _fr=finishRound; finishRound=function(){
+    const online=olIs(); const prev=G.round;
+    if(online){try{olMarkFinished(prev)}catch(e){}}
+    const r=_fr.apply(this,arguments);
+    if(online){try{setTimeout(olShowFinish, 60)}catch(e){}}
+    return r;
+  }}
+  {const _lv=leaveToMenu; leaveToMenu=function(){try{olOnLeave()}catch(e){} return _lv.apply(this,arguments)}}
+  addEventListener('pagehide',()=>{try{olOnLeave()}catch(e){}});
+
+  window.__OL={
+    maxPlayers:OL_MAX, alphabet:OL_ABC,
+    showHome:olShowHome, create:olCreate, join:olJoin, start:olStart, close:olClose,
+    writeScore:olWriteScore, listen:olListen, board:()=>olBoardRows(ol&&ol.room, ol&&ol.scores),
+    state:()=>ol, uid:olUid, name:olName, parseCode:olParseCode, online:olOnline,
+    beginRound:olBeginRound, resume:olResumePlay, clear:olClear, db:olDb
+  };
+})();
+
 </script>
 </body>
 </html>
