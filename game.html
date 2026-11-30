@@ -483,7 +483,7 @@ html,body,button,input,select,textarea{font-family:Outfit,"Helvetica Neue",syste
 <div id="ldr" style="position:fixed;inset:0;z-index:9999;background:#0b1014;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#e8eef2;font:700 28px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.18em;transition:opacity .6s ease"><div>LOADING</div><div style="width:min(420px,70vw)"><div style="height:10px;background:#1a2430;border-radius:999px;overflow:hidden;border:1px solid #2a3a44"><div id="ldrBar" style="height:100%;width:0%;background:linear-gradient(90deg,#3fe0b0,#7cf0d0);border-radius:999px;box-sizing:border-box;transition:none"></div></div><div id="ldrPct" style="margin-top:8px;text-align:center;font:800 14px/1.2 system-ui,sans-serif;letter-spacing:.12em;opacity:.85">0%</div></div></div><div id="fps"></div><div id="gimme"><div class="gb"><b>GIMME</b><span id="gimmeS"></span></div></div>
 <script type="text/x-tour" id="gsrc">
 'use strict';
-const VERSION='v1.15.3';
+const VERSION='v1.15.4';
 const TAU=Math.PI*2,DEG=Math.PI/180;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
 const pad=n=>String(n).padStart(2,'0');
@@ -6338,7 +6338,9 @@ gfxInit(0);
     ol.unsubRoom=ol.unsubScores=null;
     if(olHb){clearInterval(olHb);olHb=0}
   }
+  function olWatch(code){try{window.GrokAuth&&GrokAuth.setWatch&&GrokAuth.setWatch(code?'ts:'+code:null)}catch(e){}}
   function olClear(keepStash){
+    olWatch(null);
     olStopListen();
     olStopHubWatch();
     if(!keepStash)olStash(null);
@@ -6528,6 +6530,7 @@ gfxInit(0);
   function olBeginRound(room){
     if(!room||!CID[room.cid])return;
     if(ol)ol.started=true;
+    olWatch(room.code);
     olStash(room.code);
     olEnsureHud();
     try{if(typeof hideScreens==='function')hideScreens()}catch(e){}
@@ -6543,6 +6546,7 @@ gfxInit(0);
   function olResumePlay(room, mine){
     if(!room||!CID[room.cid])return;
     if(ol)ol.started=true;
+    olWatch(room.code);
     olStash(room.code);
     olEnsureHud();
     try{
@@ -6879,7 +6883,21 @@ gfxInit(0);
   }
   function olMarkFinished(r){
     if(!ol||!ol.code)return;
+    const code0=ol.code, holes0=(ol.room&&ol.room.holes)||18;
     olWriteScore(true, {finished:true}).then(()=>{
+      try{
+        if(!olMarkFinished._done||olMarkFinished._done!==code0){
+          olMarkFinished._done=code0;
+          olScores(code0).doc(olUid()).get().then(sn=>{
+            const d=sn.exists?sn.data():null;
+            if(d&&d.finished&&Number.isFinite(d.toPar)&&window.GrokAuth){
+              if(GrokAuth.reportScore)GrokAuth.reportScore(holes0===9?'tour9':'tour18', d.toPar);
+              if(GrokAuth.awardXp)GrokAuth.awardXp(50);
+            }
+          }).catch(()=>{});
+        }
+      }catch(e){}
+      if(!ol)return;
       const scores=ol.scores||{};
       const members=olPlayerList(ol.room||{});
       const all=members.length&&members.every(m=>scores[m.uid]&&scores[m.uid].finished);
@@ -6909,7 +6927,7 @@ gfxInit(0);
     const code=ol.code, wasHost=ol.room&&ol.room.hostUid===olUid(), inLobby=ol.room&&ol.room.status==='lobby';
     try{olScores(code).doc(olUid()).update({connected:false,lastSeen:olNow(),updatedAt:olNow()})}catch(e){}
     if(wasHost&&inLobby){ try{olRef(code).update({status:'closed',updatedAt:olNow()})}catch(e){} olClear(); }
-    else { olStopListen(); /* keep stash so they can rejoin */ }
+    else { olStopListen(); olWatch(null); /* keep stash so they can rejoin */ }
   }
 
   /* hooks — online play never uses pass-and-play isMP() */
