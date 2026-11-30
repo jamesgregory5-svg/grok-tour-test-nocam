@@ -483,7 +483,7 @@ html,body,button,input,select,textarea{font-family:Outfit,"Helvetica Neue",syste
 <div id="ldr" style="position:fixed;inset:0;z-index:9999;background:#0b1014;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#e8eef2;font:700 28px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.18em;transition:opacity .6s ease"><div>LOADING</div><div style="width:min(420px,70vw)"><div style="height:10px;background:#1a2430;border-radius:999px;overflow:hidden;border:1px solid #2a3a44"><div id="ldrBar" style="height:100%;width:0%;background:linear-gradient(90deg,#3fe0b0,#7cf0d0);border-radius:999px;box-sizing:border-box;transition:none"></div></div><div id="ldrPct" style="margin-top:8px;text-align:center;font:800 14px/1.2 system-ui,sans-serif;letter-spacing:.12em;opacity:.85">0%</div></div></div><div id="fps"></div><div id="gimme"><div class="gb"><b>GIMME</b><span id="gimmeS"></span></div></div>
 <script type="text/x-tour" id="gsrc">
 'use strict';
-const VERSION='v1.15.2';
+const VERSION='v1.15.3';
 const TAU=Math.PI*2,DEG=Math.PI/180;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
 const pad=n=>String(n).padStart(2,'0');
@@ -6678,7 +6678,7 @@ gfxInit(0);
         tx.set(olRef(code), data);
       })).then(()=>code);
     };
-    let chain=Promise.reject(), n=0;
+    let n=0;
     const attempt=function(){ n++; const code=olNewCode(); return tryOnce(code).catch(err=>{
       if(n<8 && err && /already-exists/i.test(err.code||err.message||'')) return attempt();
       throw err;
@@ -6807,11 +6807,30 @@ gfxInit(0);
     }catch(e){}
     window.__ggJoinTourInvite({code});
   }
+  var olPendingInvite=null;
+  function olInviteFromLink(){
+    let to='',nm='';
+    try{const q=new URLSearchParams(location.search||'');to=q.get('invite')||'';nm=(q.get('iname')||'Player').slice(0,20);}catch(e){}
+    if(!to)return;
+    try{
+      const u=new URL(location.href);
+      u.searchParams.delete('invite');u.searchParams.delete('iname');
+      history.replaceState(null,'',u.pathname+u.search+u.hash);
+    }catch(e){}
+    const afterLoad=()=>new Promise(res=>{const t0=Date.now();const tick=()=>{const l=document.getElementById('ldr');if(!l||l._d||Date.now()-t0>120000)return setTimeout(res,400);setTimeout(tick,200)};tick()});
+    olReady().then(afterLoad).then(function(){
+      if(!olOnline())return;
+      olPendingInvite={uid:to,name:nm};
+      olShowCreate();
+      setTimeout(()=>toast('Pick a course',nm+' gets the invite when your room opens',3200),300);
+    });
+  }
   function olRenderLobby(room){
     if(!room||room.status!=='lobby')return;
     if(G.mode==='round')return;
     const uid=olUid();
     const isHost=room.hostUid===uid;
+    if(isHost&&olPendingInvite&&ol&&ol.code){const pi=olPendingInvite;olPendingInvite=null;setTimeout(()=>olInvitePlayer(pi.uid,pi.name),200);}
     const list=olPlayerList(room);
     const rows=list.map(p=>{
       const s=(ol&&ol.scores&&ol.scores[p.uid])||{};
@@ -6934,6 +6953,7 @@ gfxInit(0);
   };
   try{crIngestHash(olShowHome)}catch(e){}
   try{olJoinFromLink()}catch(e){}
+  try{olInviteFromLink()}catch(e){}
 })();
 
 </script>
